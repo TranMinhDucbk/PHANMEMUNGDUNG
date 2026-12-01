@@ -18,3 +18,8 @@ Thumbs.db
 
 # Frontend (sau này)
 node_modules/
+
+desktop.ini
+
+# Tutorial ca nhan, khong day len Git
+tutorial/
