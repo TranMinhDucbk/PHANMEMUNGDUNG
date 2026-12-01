@@ -16,3 +16,14 @@ if not SECRET_KEY:
     raise RuntimeError("Thiếu SECRET_KEY trong file .env")
 TOKEN_HET_HAN_PHUT = int(os.getenv("TOKEN_HET_HAN_PHUT", "60"))
 JWT_THUAT_TOAN = "HS256"
+
+
+# Email
+# console: in mail ra cửa sổ cmd (khi phát triển); smtp: gửi thật (khi deploy)
+EMAIL_CHE_DO = os.getenv("EMAIL_CHE_DO", "console")
+SMTP_HOST = os.getenv("SMTP_HOST", "")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+SMTP_USER = os.getenv("SMTP_USER", "")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+EMAIL_GUI_TU = os.getenv("EMAIL_GUI_TU", SMTP_USER)
+EMAIL_DUOI_HOP_LE = os.getenv("EMAIL_DUOI_HOP_LE", "@sis.hust.edu.vn")

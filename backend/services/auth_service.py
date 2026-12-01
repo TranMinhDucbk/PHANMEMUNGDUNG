@@ -3,6 +3,7 @@ Không biết HTTP: báo lỗi bằng exception riêng, router đổi sang mã H
 from backend.core.database import get_connection
 from backend.core.security import bam_mat_khau, kiem_tra_mat_khau, tao_token
 from backend.repositories import sinh_vien_repo, tai_khoan_repo
+from backend.services import xac_thuc_service
 
 
 class LoiDangKy(Exception):
@@ -23,7 +24,7 @@ _BAM_GIA = bam_mat_khau("khong_dung_de_dang_nhap")
 
 
 def dang_ky(du_lieu):
-    """Tạo sinh viên (nếu chưa có) + tài khoản vai trò user, trong MỘT transaction."""
+    """Kiểm tra mã email → tạo sinh viên (nếu chưa có) + tài khoản user, trong MỘT transaction."""
     with get_connection() as conn:
         if tai_khoan_repo.tim_theo_ten_dang_nhap(conn, du_lieu.ten_dang_nhap):
             raise LoiDangKy("Tên đăng nhập đã được dùng")
@@ -31,6 +32,11 @@ def dang_ky(du_lieu):
             raise LoiDangKy("MSSV này đã có tài khoản")
         if not sinh_vien_repo.ctdt_ton_tai(conn, du_lieu.ma_ctdt):
             raise LoiDangKy(f"Không có chương trình đào tạo {du_lieu.ma_ctdt}")
+        if tai_khoan_repo.tim_theo_email(conn, du_lieu.email):
+            raise LoiDangKy("Email này đã có tài khoản")
+
+        # Kiểm tra mã TRƯỚC mọi lệnh INSERT (mã sai sẽ commit số lần sai rồi báo lỗi).
+        xac_thuc_service.kiem_tra_ma(conn, du_lieu.email, "dang_ky", du_lieu.ma)
 
         # Sinh viên đã có hồ sơ (ví dụ TEST01) nhưng chưa có tài khoản: chỉ gắn tài khoản.
         if sinh_vien_repo.lay_sinh_vien(conn, du_lieu.mssv) is None:
@@ -38,7 +44,8 @@ def dang_ky(du_lieu):
                                          du_lieu.ma_ctdt, du_lieu.khoa)
 
         ma = tai_khoan_repo.tao_tai_khoan(conn, du_lieu.ten_dang_nhap,
-                                          bam_mat_khau(du_lieu.mat_khau), "user", du_lieu.mssv)
+                                          bam_mat_khau(du_lieu.mat_khau), "user", du_lieu.mssv,
+                                          du_lieu.email)
         return tai_khoan_repo.tim_theo_ma(conn, ma)
     # thoát khối with không lỗi → COMMIT cả sinh_vien lẫn tai_khoan
 

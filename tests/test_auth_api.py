@@ -12,7 +12,7 @@ from backend.core.security import bam_mat_khau
 from backend.main import app
 from backend.repositories import sinh_vien_repo, tai_khoan_repo
 from backend.routers import gpa as gpa_router
-from backend.services import auth_service
+from backend.services import auth_service, xac_thuc_service
 from tests.test_gpa_engine import THANG_DIEM, TEST01
 
 
@@ -34,7 +34,7 @@ class DatabaseGia:
 
     def tim(self, **dieu_kien):
         for tk in self.tai_khoan.values():
-            if all(tk[k] == v for k, v in dieu_kien.items()):
+            if all(tk.get(k) == v for k, v in dieu_kien.items()):
                 return dict(tk)
         return None
 
@@ -49,8 +49,11 @@ def db(monkeypatch):
     monkeypatch.setattr(tai_khoan_repo, "tim_theo_ten_dang_nhap", lambda c, t: d.tim(ten_dang_nhap=t))
     monkeypatch.setattr(tai_khoan_repo, "tim_theo_mssv", lambda c, m: d.tim(mssv=m))
     monkeypatch.setattr(tai_khoan_repo, "tim_theo_ma", lambda c, ma: d.tim(ma_tai_khoan=ma))
+    monkeypatch.setattr(tai_khoan_repo, "tim_theo_email", lambda c, e: d.tim(email=e))
     monkeypatch.setattr(tai_khoan_repo, "tao_tai_khoan",
-                        lambda c, t, h, v, m=None: _tao(d, t, h, v, m))
+                        lambda c, t, h, v, m=None, e=None: _tao(d, t, h, v, m, e))
+    # Mã email: ở file này chỉ cần "123456" là đúng (test mã thật nằm ở test_xac_thuc_api.py)
+    monkeypatch.setattr(xac_thuc_service, "kiem_tra_ma", _kiem_tra_ma_gia)
     monkeypatch.setattr(sinh_vien_repo, "lay_sinh_vien", lambda c, m: d.sinh_vien.get(m))
     monkeypatch.setattr(sinh_vien_repo, "tao_sinh_vien",
                         lambda c, m, *a: d.sinh_vien.__setitem__(m, {"mssv": m}))
@@ -62,16 +65,21 @@ def db(monkeypatch):
     return d
 
 
-def _tao(d, ten, chuoi_bam, vai_tro, mssv):
+def _tao(d, ten, chuoi_bam, vai_tro, mssv, email=None):
     ma = d.ma_tiep
     d.ma_tiep += 1
     d.tai_khoan[ma] = {"ma_tai_khoan": ma, "ten_dang_nhap": ten, "mat_khau_hash": chuoi_bam,
-                       "vai_tro": vai_tro, "mssv": mssv, "dang_hoat_dong": True}
+                       "vai_tro": vai_tro, "mssv": mssv, "dang_hoat_dong": True, "email": email}
     return ma
 
 
+def _kiem_tra_ma_gia(conn, email, muc_dich, ma):
+    if ma != "123456":
+        raise xac_thuc_service.MaKhongHopLe("Mã không đúng")
+
+
 client = TestClient(app)
-DANG_KY = {"mssv": "20241425", "ho_dem": "Nguyễn Nhật", "ten": "Minh", "khoa": 69,
+DANG_KY = {"email": "minh.nn@sis.hust.edu.vn", "ma": "123456", "mssv": "20241425", "ho_dem": "Nguyễn Nhật", "ten": "Minh", "khoa": 69,
            "ten_dang_nhap": "minhnn", "mat_khau": "matkhau123"}
 
 
@@ -103,8 +111,9 @@ def test_mat_khau_luu_dang_bam(db):
 
 
 @pytest.mark.parametrize("sua, ma_loi", [
-    ({"mssv": "20240001"}, 409),              # trùng tên đăng nhập
-    ({"ten_dang_nhap": "khac"}, 409),         # trùng mssv
+    ({"mssv": "20240001", "email": "x1@sis.hust.edu.vn"}, 409),    # trùng tên đăng nhập
+    ({"ten_dang_nhap": "khac", "email": "x2@sis.hust.edu.vn"}, 409), # trùng mssv
+    ({"mssv": "20240001", "ten_dang_nhap": "khac"}, 409),          # trùng email
 ])
 def test_dang_ky_trung(db, sua, ma_loi):
     client.post("/api/auth/dang-ky", json=DANG_KY)
@@ -113,9 +122,27 @@ def test_dang_ky_trung(db, sua, ma_loi):
 
 @pytest.mark.parametrize("sua", [
     {"mat_khau": "123"}, {"ten_dang_nhap": "a b"}, {"khoa": 200}, {"mssv": "!!"},
+    {"ma": "12345"}, {"ma": "abcdef"}, {"email": "khong-phai-email"},
 ])
 def test_dang_ky_du_lieu_sai_422(db, sua):
     assert client.post("/api/auth/dang-ky", json={**DANG_KY, **sua}).status_code == 422
+
+
+def test_dang_ky_thieu_ma_422(db):
+    du_lieu = dict(DANG_KY)
+    du_lieu.pop("ma")
+    assert client.post("/api/auth/dang-ky", json=du_lieu).status_code == 422
+
+
+def test_dang_ky_sai_ma_400_khong_tao_gi(db):
+    r = client.post("/api/auth/dang-ky", json={**DANG_KY, "ma": "000000"})
+    assert r.status_code == 400
+    assert db.tai_khoan == {} and "20241425" not in db.sinh_vien
+
+
+def test_dang_ky_luu_email(db):
+    r = client.post("/api/auth/dang-ky", json={**DANG_KY, "email": " Minh.NN@SIS.hust.edu.vn "})
+    assert r.json()["email"] == "minh.nn@sis.hust.edu.vn"
 
 
 def test_dang_ky_ctdt_khong_ton_tai(db):

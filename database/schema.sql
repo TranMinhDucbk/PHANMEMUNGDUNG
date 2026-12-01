@@ -156,9 +156,23 @@ CREATE TABLE tai_khoan (
     mssv           VARCHAR(12)  UNIQUE REFERENCES sinh_vien(mssv) ON DELETE CASCADE,
     dang_hoat_dong BOOLEAN      NOT NULL DEFAULT TRUE,
     ngay_tao       TIMESTAMP    NOT NULL DEFAULT now(),
+    email          VARCHAR(254) UNIQUE,                   -- migration 003; NULL: admin, tài khoản cũ
     -- user phải gắn với một sinh viên; admin thì không
     CHECK ((vai_tro = 'user' AND mssv IS NOT NULL) OR (vai_tro = 'admin' AND mssv IS NULL))
 );
+
+-- Mã xác thực email (migration 003). Không REFERENCES tai_khoan: lúc đăng ký chưa có tài khoản.
+CREATE TABLE ma_xac_thuc (
+    ma_id       INTEGER      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email       VARCHAR(254) NOT NULL,
+    muc_dich    VARCHAR(20)  NOT NULL CHECK (muc_dich IN ('dang_ky', 'quen_mat_khau')),
+    ma_hash     VARCHAR(255) NOT NULL,                  -- mã 6 số đã băm
+    het_han     TIMESTAMPTZ  NOT NULL,
+    so_lan_sai  SMALLINT     NOT NULL DEFAULT 0 CHECK (so_lan_sai >= 0),
+    da_dung     BOOLEAN      NOT NULL DEFAULT FALSE,
+    ngay_tao    TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_ma_xac_thuc_tra_cuu ON ma_xac_thuc (email, muc_dich, ngay_tao DESC);
 
 -- ---------- 5. KẾ HOẠCH HỌC TẬP (Planner) -----------------------------
 
