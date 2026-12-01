@@ -40,9 +40,8 @@ def yeu_cau_admin(nguoi_dung=Depends(lay_nguoi_dung_hien_tai)):
 
 
 def kiem_tra_quyen_xem(nguoi_dung, mssv):
-    """Admin xem được mọi sinh viên; user chỉ xem được mssv của chính mình.
-    Kiểm tra quyền TRƯỚC khi tra database, để user không dò được mssv nào có thật."""
-    if nguoi_dung["vai_tro"] == "admin":
-        return
-    if nguoi_dung["mssv"] != mssv:
+    """Chỉ chính sinh viên đó được xem điểm của mình. Admin cũng KHÔNG xem được
+    (điểm là dữ liệu riêng tư; admin chỉ quản lý tài khoản và xem thống kê tổng hợp).
+    Kiểm tra quyền TRƯỚC khi tra database, để không dò được mssv nào có thật."""
+    if nguoi_dung["mssv"] is None or nguoi_dung["mssv"] != mssv:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Bạn chỉ được xem điểm của chính mình")

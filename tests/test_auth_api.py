@@ -167,8 +167,9 @@ def test_toi_tra_dung_nguoi(db):
     ("user", "/api/gpa/TEST01", 200),
     ("user", "/api/cpa/20241425", 403),
     ("user", "/api/cpa/ABC", 403),            # không lộ mssv có tồn tại hay không
-    ("admin", "/api/cpa/TEST01", 200),
-    ("admin", "/api/cpa/ABC", 404),
+    ("admin", "/api/cpa/TEST01", 403),        # admin không xem điểm từng sinh viên
+    ("admin", "/api/gpa/TEST01", 403),
+    ("admin", "/api/cpa/ABC", 403),
 ])
 def test_phan_quyen_xem_diem(db, ai, url, ma):
     db.them("test01", "matkhau123", "user", "TEST01")

@@ -44,6 +44,47 @@ def lay_thang_diem(conn, mssv):
     ]
 
 
+
+def lay_cac_lan_hoc(conn, mssv):
+    """Mọi lần học của sinh viên, KỂ CẢ lần chưa có điểm (đang học).
+    Khác lay_ket_qua: hàm kia chỉ lấy lần đã có điểm, dùng để tính CPA."""
+    rows = conn.execute(
+        """
+        SELECT ma_hp, ma_hoc_ky, diem_he_10
+        FROM ket_qua
+        WHERE mssv = %s
+        ORDER BY ma_hp, ma_hoc_ky
+        """,
+        (mssv,),
+    ).fetchall()
+    return [
+        {"ma_hp": r[0], "ma_hoc_ky": r[1], "diem": None if r[2] is None else float(r[2])}
+        for r in rows
+    ]
+
+
+
+def luu_diem(conn, mssv, ma_hp, ma_hoc_ky, diem):
+    """Thêm một lần học; nếu (mssv, ma_hp, ma_hoc_ky) đã có thì sửa điểm (upsert)."""
+    conn.execute(
+        """
+        INSERT INTO ket_qua (mssv, ma_hp, ma_hoc_ky, diem_he_10)
+        VALUES (%s, %s, %s, %s)
+        ON CONFLICT (mssv, ma_hp, ma_hoc_ky)
+        DO UPDATE SET diem_he_10 = EXCLUDED.diem_he_10
+        """,
+        (mssv, ma_hp, ma_hoc_ky, diem),
+    )
+
+
+def xoa_lan_hoc(conn, mssv, ma_hp, ma_hoc_ky):
+    """Xóa một lần học. Trả về số dòng đã xóa (0 = không có để xóa)."""
+    cur = conn.execute(
+        "DELETE FROM ket_qua WHERE mssv = %s AND ma_hp = %s AND ma_hoc_ky = %s",
+        (mssv, ma_hp, ma_hoc_ky),
+    )
+    return cur.rowcount
+
 # Chạy thử: python -m backend.repositories.ket_qua_repo TEST01
 if __name__ == "__main__":
     import sys
