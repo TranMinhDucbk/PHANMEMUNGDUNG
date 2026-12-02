@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kết quả học tập — KTPMUD</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="thanh-tren">HỌC TẬP<span>Hệ thống gợi ý tín chỉ, xếp TKB và tính GPA/CPA</span></div>
+  <header class="dau-trang" id="dau-trang"></header>
+
+  <main class="noi-dung">
+    <div class="eyebrow">Kết quả học tập</div>
+    <h1>Nhập điểm</h1>
+    <div class="phu">
+      Môn học xếp theo <b>kỳ khuyến nghị</b> của chương trình đào tạo. Với môn đã học: chọn <b>học kỳ đã học</b>
+      và gõ <b>điểm tổng kết hệ 10</b> (ví dụ 8.5). Để trống điểm nếu đang học. Học lại / cải thiện: bấm
+      <b>+ Lần học lại</b>. Điểm chữ, hệ 4 và CPA được tính tự động.
+    </div>
+    <div id="thong-bao" class="thong-bao"></div>
+
+    <div id="khu-form" hidden>
+      <div class="thanh-cong-cu">
+        <input id="tim" type="search" placeholder="Tìm theo mã hoặc tên môn...">
+        <span class="phu" id="tong-ket"></span>
+      </div>
+      <div id="cac-ky"></div>
+
+      <div class="thanh-luu">
+        <span id="trang-thai-luu" class="phu">Chưa có thay đổi</span>
+        <button class="nut-chinh" id="nut-luu" disabled>Lưu bảng điểm</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="chan-trang">
+    Đồ án môn học — không phải hệ thống chính thức của Đại học Bách khoa Hà Nội.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/khung.js"></script>
+  <script src="/js/ket-qua.js"></script>
+</body>
+</html>

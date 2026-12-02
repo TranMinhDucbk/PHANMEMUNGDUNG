@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập — KTPMUD</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="thanh-tren">HỌC TẬP<span>Hệ thống gợi ý tín chỉ, xếp TKB và tính GPA/CPA</span></div>
+  <header class="dau-trang">
+    <a class="thuong-hieu" href="/">
+      <img class="logo" src="/assets/logo-hust.webp" alt="Logo Đại học Bách khoa Hà Nội">
+      <div><div class="ten-app">HỌC TẬP</div><div class="ten-app-phu">ACADEMIC WORKSPACE</div></div>
+    </a>
+  </header>
+
+  <main class="noi-dung">
+    <div class="khung-dang-nhap">
+      <section class="ben-trai">
+        <div>
+          <img class="logo" src="/assets/logo-hust.webp" alt="">
+          <h2>Hiểu tiến độ.<br>Làm chủ hành trình.</h2>
+          <p>Nhập điểm, theo dõi GPA/CPA, lập kế hoạch học tập và mô phỏng kết quả trong cùng một nơi.</p>
+        </div>
+        <div class="chan">ĐỒ ÁN MÔN KĨ THUẬT PHẦN MỀM ỨNG DỤNG</div>
+      </section>
+
+      <section class="ben-phai">
+        <div class="eyebrow">Chào mừng trở lại</div>
+        <h1>Đăng nhập</h1>
+        <div class="phu">Dùng tài khoản đã đăng ký trên hệ thống này (không phải tài khoản của trường).</div>
+
+        <form id="form-dang-nhap" class="cac-truong">
+          <div class="truong">
+            <label for="ten-dang-nhap">Tên đăng nhập</label>
+            <input id="ten-dang-nhap" name="username" autocomplete="username" required>
+          </div>
+          <div class="truong">
+            <label for="mat-khau">Mật khẩu</label>
+            <input id="mat-khau" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <div id="thong-bao" class="thong-bao"></div>
+          <button class="nut-chinh" type="submit">Đăng nhập →</button>
+          <div class="lien-ket-phu">
+            <a href="/dang-ky.html">Chưa có tài khoản? Đăng ký</a>
+            <a href="/quen-mat-khau.html">Quên mật khẩu</a>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <footer class="chan-trang">
+    Đồ án môn học — không phải hệ thống chính thức của Đại học Bách khoa Hà Nội.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/dang-nhap.js"></script>
+</body>
+</html>

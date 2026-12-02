@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký — KTPMUD</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="thanh-tren">HỌC TẬP<span>Hệ thống gợi ý tín chỉ, xếp TKB và tính GPA/CPA</span></div>
+  <header class="dau-trang">
+    <a class="thuong-hieu" href="/">
+      <img class="logo" src="/assets/logo-hust.webp" alt="Logo Đại học Bách khoa Hà Nội">
+      <div><div class="ten-app">HỌC TẬP</div><div class="ten-app-phu">ACADEMIC WORKSPACE</div></div>
+    </a>
+  </header>
+
+  <main class="noi-dung">
+    <div class="khung-dang-nhap">
+      <section class="ben-trai">
+        <div>
+          <img class="logo" src="/assets/logo-hust.webp" alt="">
+          <h2>Tạo tài khoản<br>trong 2 bước.</h2>
+          <p>Bước 1: nhận mã xác thực qua email sinh viên. Bước 2: điền thông tin và tự đặt mật khẩu.</p>
+        </div>
+        <div class="chan">ĐỒ ÁN MÔN KĨ THUẬT PHẦN MỀM ỨNG DỤNG</div>
+      </section>
+
+      <section class="ben-phai">
+        <div class="eyebrow" id="buoc-hien-tai">Bước 1 / 2</div>
+        <h1>Đăng ký</h1>
+
+        <!-- Bước 1: gửi mã -->
+        <form id="form-gui-ma" class="cac-truong">
+          <div class="phu">Nhập email sinh viên (đuôi <b>@sis.hust.edu.vn</b>). Hệ thống gửi mã 6 số, có hiệu lực 10 phút.</div>
+          <div class="truong">
+            <label for="email">Email sinh viên</label>
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="ten.xxx@sis.hust.edu.vn" required>
+          </div>
+          <div id="thong-bao-1" class="thong-bao"></div>
+          <button class="nut-chinh" type="submit">Gửi mã xác thực</button>
+        </form>
+
+        <!-- Bước 2: điền thông tin (ẩn cho tới khi gửi mã xong) -->
+        <form id="form-dang-ky" class="cac-truong" hidden>
+          <div class="phu">Mã đã gửi tới <b id="email-da-gui"></b>.
+            <a href="#" id="doi-email">Đổi email</a></div>
+          <div class="truong">
+            <label for="ma">Mã xác thực (6 số)</label>
+            <div class="hang">
+              <input id="ma" name="ma" inputmode="numeric" pattern="\d{6}" maxlength="6" autocomplete="one-time-code" required>
+              <button class="nut-phu" type="button" id="gui-lai">Gửi lại mã</button>
+            </div>
+          </div>
+          <div class="hai-cot">
+            <div class="truong"><label for="mssv">Mã số sinh viên</label>
+              <input id="mssv" name="mssv" pattern="[A-Za-z0-9]{4,12}" required></div>
+            <div class="truong"><label for="khoa">Khóa</label>
+              <input id="khoa" name="khoa" type="number" min="60" max="80" placeholder="69" required></div>
+          </div>
+          <div class="hai-cot">
+            <div class="truong"><label for="ho-dem">Họ và tên đệm</label>
+              <input id="ho-dem" name="ho_dem" maxlength="100" required></div>
+            <div class="truong"><label for="ten">Tên</label>
+              <input id="ten" name="ten" maxlength="50" required></div>
+          </div>
+          <div class="truong">
+            <label for="ten-dang-nhap">Tên đăng nhập <span class="goi-y">3–50 ký tự: chữ, số, _ và . (hiện trên bình luận, thay cho email)</span></label>
+            <input id="ten-dang-nhap" name="ten_dang_nhap" pattern="[A-Za-z0-9_.]{3,50}" autocomplete="username" required>
+          </div>
+          <div class="hai-cot">
+            <div class="truong"><label for="mat-khau">Mật khẩu (ít nhất 8 ký tự)</label>
+              <input id="mat-khau" name="mat_khau" type="password" minlength="8" maxlength="72" autocomplete="new-password" required></div>
+            <div class="truong"><label for="nhap-lai">Nhập lại mật khẩu</label>
+              <input id="nhap-lai" type="password" autocomplete="new-password" required></div>
+          </div>
+          <div id="thong-bao-2" class="thong-bao"></div>
+          <button class="nut-chinh" type="submit">Tạo tài khoản</button>
+        </form>
+
+        <div class="lien-ket-phu"><a href="/dang-nhap.html">Đã có tài khoản? Đăng nhập</a></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="chan-trang">
+    Đồ án môn học — không phải hệ thống chính thức của Đại học Bách khoa Hà Nội.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/dang-ky.js"></script>
+</body>
+</html>

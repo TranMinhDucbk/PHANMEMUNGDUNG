@@ -1,7 +1,8 @@
 """Điểm khởi động backend.
 Chạy: uvicorn backend.main:app --reload
-Tài liệu API: http://127.0.0.1:8000/docs"""
+Giao diện: http://127.0.0.1:8000/   ·   Tài liệu API: http://127.0.0.1:8000/docs"""
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from backend.routers import auth, gpa, ket_qua
 
@@ -12,6 +13,12 @@ app.include_router(gpa.router)
 app.include_router(ket_qua.router)
 
 
-@app.get("/")
-def trang_chu():
+@app.get("/api")
+def kiem_tra_api():
     return {"thong_bao": "KTPMUD API đang chạy. Xem /docs"}
+
+
+# Frontend: phục vụ file tĩnh trong thư mục frontend/ (HTML, CSS, JS, ảnh).
+# Đặt CUỐI CÙNG: mount "/" bắt mọi đường dẫn, nên các route /api, /docs phải khai báo trước.
+# html=True: vào "/" thì tự trả về frontend/index.html.
+app.mount("/", StaticFiles(directory="frontend", html=True), name="frontend")

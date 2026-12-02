@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>KTPMUD</title>
+  <script src="/js/api.js"></script>
+  <script>
+    // Trang gốc "/": có token thì vào tổng quan, chưa có thì sang đăng nhập.
+    location.replace(layToken() ? "/tong-quan.html" : "/dang-nhap.html");
+  </script>
+</head>
+<body></body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tổng quan — KTPMUD</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="thanh-tren">HỌC TẬP<span>Hệ thống gợi ý tín chỉ, xếp TKB và tính GPA/CPA</span></div>
+  <header class="dau-trang" id="dau-trang"></header>
+
+  <main class="noi-dung">
+    <div class="eyebrow">Tổng quan</div>
+    <h1 id="loi-chao">Xin chào</h1>
+    <div class="phu">Số liệu tính theo quy chế: điểm cao nhất mỗi môn, không tính GDTC, GDQP, ngoại ngữ.</div>
+    <div id="thong-bao" class="thong-bao"></div>
+
+    <div id="khu-diem" hidden>
+      <!-- Khối đỏ: CPA -->
+      <section class="hero">
+        <div>
+          <div class="hero-nho">Điểm trung bình tích lũy</div>
+          <div class="hero-so" id="cpa">—</div>
+          <div class="hero-nho">CPA thang 4</div>
+        </div>
+        <div class="hero-phai">
+          <div><span>Tín chỉ tích lũy</span><b id="tc">—</b></div>
+          <div><span>Số học kỳ đã có điểm</span><b id="so-ky">—</b></div>
+          <div><span>GPA kỳ gần nhất</span><b id="gpa-gan-nhat">—</b></div>
+        </div>
+      </section>
+
+      <!-- GPA từng kỳ: biểu đồ + bảng -->
+      <section class="the">
+        <div class="the-dau">
+          <div>
+            <div class="the-ten">GPA từng học kỳ</div>
+            <div class="phu">Thang 4. Di chuột vào cột để xem chi tiết.</div>
+          </div>
+        </div>
+        <div class="bieu-do" id="bieu-do"></div>
+        <div class="chu-thich-bieu-do" id="chu-giai" role="tooltip" hidden></div>
+        <table class="bang" id="bang-gpa">
+          <thead><tr><th>Học kỳ</th><th>GPA</th><th>Tín chỉ đạt</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </div>
+
+    <!-- Chưa có điểm -->
+    <section class="the trong" id="khu-trong" hidden>
+      <div class="the-ten">Chưa có điểm nào</div>
+      <p class="phu">Vào trang <a href="/ket-qua.html">Kết quả học tập</a> để nhập điểm các môn đã học.
+        CPA và GPA sẽ được tính tự động.</p>
+    </section>
+  </main>
+
+  <footer class="chan-trang">
+    Đồ án môn học — không phải hệ thống chính thức của Đại học Bách khoa Hà Nội.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/khung.js"></script>
+  <script src="/js/tong-quan.js"></script>
+</body>
+</html>
