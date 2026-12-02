@@ -3,13 +3,8 @@ const oThongBao = document.getElementById("thong-bao");
 
 (async () => {
   try {
-    const toi = await veKhung("tong-quan");
+    const toi = await veKhung("tong-quan", "user");
     document.getElementById("loi-chao").textContent = `Xin chào, ${toi.ten_dang_nhap}`;
-
-    if (toi.vai_tro === "admin") {
-      hienThongBao(oThongBao, "Tài khoản quản trị không có bảng điểm. Trang quản trị sẽ làm ở chặng 4b.", "ok");
-      return;
-    }
 
     // Gọi 2 API cùng lúc (song song), chờ cả hai xong
     const [cpa, gpa] = await Promise.all([

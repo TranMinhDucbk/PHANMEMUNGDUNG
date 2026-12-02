@@ -4,13 +4,15 @@ Giao diện: http://127.0.0.1:8000/   ·   Tài liệu API: http://127.0.0.1:800
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from backend.routers import auth, gpa, ket_qua
+from backend.routers import auth, gpa, ket_qua, nhan_xet, quan_tri
 
 app = FastAPI(title="KTPMUD API", description="Gợi ý tín chỉ, xếp TKB, tính GPA/CPA")
 
 app.include_router(auth.router)
 app.include_router(gpa.router)
 app.include_router(ket_qua.router)
+app.include_router(quan_tri.router)
+app.include_router(nhan_xet.router)
 
 
 @app.get("/api")

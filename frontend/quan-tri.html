@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị — KTPMUD</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="thanh-tren">HỌC TẬP<span>Hệ thống gợi ý tín chỉ, xếp TKB và tính GPA/CPA</span></div>
+  <header class="dau-trang" id="dau-trang"></header>
+
+  <main class="noi-dung">
+    <div class="eyebrow">Khu vực quản trị</div>
+    <h1>Quản trị hệ thống</h1>
+    <div class="phu">Quản trị viên <b>không xem được điểm</b> của từng sinh viên. Số liệu dưới đây là tổng hợp, không kèm tên.</div>
+    <div id="thong-bao" class="thong-bao"></div>
+
+    <!-- Thẻ số liệu -->
+    <div class="luoi-so" id="luoi-so"></div>
+
+    <div class="luoi-danh-gia">
+      <section class="the">
+        <div class="the-ten">Phân bố CPA theo xếp loại</div>
+        <div class="phu" id="ghi-chu-cpa"></div>
+        <div id="phan-bo-cpa"></div>
+      </section>
+      <section class="the">
+        <div class="the-ten">Thống kê theo môn</div>
+        <div class="phu" id="ghi-chu-mon"></div>
+        <table class="bang" id="bang-mon" hidden>
+          <thead><tr><th>Môn</th><th>Sinh viên</th><th>Điểm TB</th><th>Tỷ lệ trượt</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="the">
+      <div class="the-dau">
+        <div class="the-ten">Tài khoản</div>
+        <input id="tim" type="search" class="o-tim" placeholder="Tìm tên đăng nhập, MSSV, email...">
+      </div>
+      <div class="cuon-ngang">
+        <table class="bang bang-tai-khoan" id="bang-tai-khoan">
+          <thead><tr><th>Tên đăng nhập</th><th>Vai trò</th><th>MSSV</th><th>Email</th><th>Ngày tạo</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="chan-trang">
+    Đồ án môn học — không phải hệ thống chính thức của Đại học Bách khoa Hà Nội.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/khung.js"></script>
+  <script src="/js/quan-tri.js"></script>
+</body>
+</html>

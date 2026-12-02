@@ -1,0 +1,32 @@
+"""API quản trị. MỌI API ở đây đều cần vai trò admin (Depends(yeu_cau_admin))."""
+from fastapi import APIRouter, Depends, HTTPException, status
+
+from backend.core.phan_quyen import yeu_cau_admin
+from backend.schemas.quan_tri import DoiTrangThaiVao, TaiKhoanQuanTriRa
+from backend.services import quan_tri_service
+
+# dependencies=[...] ở cấp router: áp cho mọi API bên dưới, không sợ quên ở API nào
+router = APIRouter(prefix="/api/admin", tags=["Quản trị"], dependencies=[Depends(yeu_cau_admin)])
+
+
+@router.get("/tai-khoan", response_model=list[TaiKhoanQuanTriRa])
+def danh_sach_tai_khoan(tim: str | None = None):
+    """Danh sách tài khoản. ?tim=... lọc theo tên đăng nhập / mssv / email."""
+    return quan_tri_service.danh_sach_tai_khoan(tim)
+
+
+@router.patch("/tai-khoan/{ma_tai_khoan}", response_model=TaiKhoanQuanTriRa)
+def doi_trang_thai(ma_tai_khoan: int, du_lieu: DoiTrangThaiVao, admin=Depends(yeu_cau_admin)):
+    """Khóa (dang_hoat_dong = false) hoặc mở khóa (true) một tài khoản sinh viên."""
+    try:
+        return quan_tri_service.doi_trang_thai(admin, ma_tai_khoan, du_lieu.dang_hoat_dong)
+    except quan_tri_service.KhongTimThay as loi:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(loi))
+    except quan_tri_service.KhongDuocPhep as loi:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(loi))
+
+
+@router.get("/thong-ke")
+def thong_ke():
+    """Số liệu tổng hợp, không kèm tên. Nhóm dưới ngưỡng ẩn danh thì không hiện."""
+    return quan_tri_service.thong_ke()

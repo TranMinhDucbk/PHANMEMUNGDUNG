@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đánh giá — KTPMUD</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="thanh-tren">HỌC TẬP<span>Hệ thống gợi ý tín chỉ, xếp TKB và tính GPA/CPA</span></div>
+  <header class="dau-trang" id="dau-trang"></header>
+
+  <main class="noi-dung">
+    <div class="eyebrow">Đánh giá ứng dụng</div>
+    <h1>Mọi người nghĩ gì về KTPMUD?</h1>
+    <div class="phu">Đánh giá hiển thị công khai với <b>tên đăng nhập</b> của bạn (không hiện email, mã số sinh viên).</div>
+    <div id="thong-bao" class="thong-bao"></div>
+
+    <div class="luoi-danh-gia">
+      <!-- Tổng hợp số sao -->
+      <section class="the" id="khu-tong-hop">
+        <div class="the-ten">Tổng hợp</div>
+        <div class="tong-sao">
+          <div class="so-sao-tb" id="sao-tb">—</div>
+          <div><div id="sao-tb-hinh"></div><div class="phu" id="so-danh-gia"></div></div>
+        </div>
+        <div id="phan-bo-sao"></div>
+      </section>
+
+      <!-- Đánh giá của tôi (sinh viên) -->
+      <section class="the" id="khu-cua-toi" hidden>
+        <div class="the-ten" id="tieu-de-cua-toi">Viết đánh giá</div>
+        <div id="ghi-chu-bi-an" class="thong-bao" hidden></div>
+        <form id="form-danh-gia" class="cac-truong">
+          <fieldset class="chon-sao" id="chon-sao">
+            <legend>Số sao</legend>
+          </fieldset>
+          <div class="truong">
+            <label for="noi-dung">Nhận xét <span class="goi-y" id="dem-ky-tu">0/1000</span></label>
+            <textarea id="noi-dung" name="noi_dung" rows="4" maxlength="1000" required
+                      placeholder="Bạn thấy ứng dụng thế nào? Cần thêm gì?"></textarea>
+          </div>
+          <div class="hang-nut">
+            <button class="nut-chinh" type="submit" id="nut-gui">Gửi đánh giá</button>
+            <button class="nut-phu" type="button" id="nut-xoa" hidden>Xóa đánh giá</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <section class="the">
+      <div class="the-ten">Các đánh giá</div>
+      <div class="phu" id="ghi-chu-admin" hidden>Bạn đang xem với quyền quản trị: thấy cả đánh giá đã ẩn.</div>
+      <div id="danh-sach"></div>
+    </section>
+  </main>
+
+  <footer class="chan-trang">
+    Đồ án môn học — không phải hệ thống chính thức của Đại học Bách khoa Hà Nội.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/khung.js"></script>
+  <script src="/js/danh-gia.js"></script>
+</body>
+</html>

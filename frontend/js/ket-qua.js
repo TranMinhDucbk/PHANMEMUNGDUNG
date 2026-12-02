@@ -11,11 +11,7 @@ let coThayDoi = false;
 
 (async () => {
   try {
-    const toi = await veKhung("ket-qua");
-    if (toi.vai_tro === "admin") {
-      hienThongBao(oThongBao, "Tài khoản quản trị không có bảng điểm.", "ok");
-      return;
-    }
+    await veKhung("ket-qua", "user");      // admin vào trang này sẽ bị chuyển sang Quản trị
     await taiForm();
     document.getElementById("khu-form").hidden = false;
   } catch (loi) {

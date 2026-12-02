@@ -5,7 +5,7 @@
 - File: `schema.sql` (tạo bảng + view), `seed.sql` (dữ liệu ET1), `gen_seed.py` (sinh lại seed từ CSV)
 - Đã chạy thử trên PostgreSQL 16: tạo bảng, nạp seed và tính CPA mẫu đều đúng.
 
-## Các nhóm bảng (23 bảng + 2 view)
+## Các nhóm bảng (24 bảng + 2 view)
 
 | Nhóm | Bảng | Dùng cho |
 |---|---|---|
@@ -13,6 +13,7 @@
 | Chương trình | `chuong_trinh`, `nhom_hoc_phan`, `hoc_phan`, `ctdt_hoc_phan`, `mo_dun`, `mo_dun_hoc_phan`, `tien_quyet` | Planner, kiểm tra tiến độ |
 | Học kỳ | `hoc_ky`, `hoc_phan_mo` | Planner (lọc theo kỳ mở thực tế) |
 | Sinh viên | `sinh_vien`, `ket_qua`, `lich_ban`, `tai_khoan`, `ma_xac_thuc` | Mọi engine; `ma_xac_thuc` cho đăng ký / quên mật khẩu (migration 003) |
+| Đánh giá | `nhan_xet` | Bình luận công khai, admin trả lời / ẩn (migration 004) |
 | Kế hoạch | `ke_hoach`, `ke_hoach_hoc_phan` | Planner |
 | ML | `pho_diem`, `mo_hinh_ml`, `do_kho_hoc_phan`, `du_doan_diem` | ML module |
 | View | `v_diem_tot_nhat`, `v_cpa` | Điểm cao nhất mỗi môn, CPA hiện tại |

@@ -174,6 +174,22 @@ CREATE TABLE ma_xac_thuc (
 );
 CREATE INDEX idx_ma_xac_thuc_tra_cuu ON ma_xac_thuc (email, muc_dich, ngay_tao DESC);
 
+-- Đánh giá / bình luận công khai về ứng dụng (migration 004)
+CREATE TABLE nhan_xet (
+    ma_nhan_xet       INTEGER       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    ma_tai_khoan      INTEGER       NOT NULL UNIQUE REFERENCES tai_khoan(ma_tai_khoan) ON DELETE CASCADE,
+    so_sao            SMALLINT      NOT NULL CHECK (so_sao BETWEEN 1 AND 5),
+    noi_dung          VARCHAR(1000) NOT NULL CHECK (length(btrim(noi_dung)) > 0),
+    ngay_tao          TIMESTAMPTZ   NOT NULL DEFAULT now(),
+    ngay_sua          TIMESTAMPTZ,
+    dang_hien         BOOLEAN       NOT NULL DEFAULT TRUE,   -- admin ẩn thay vì xóa
+    phan_hoi_admin    VARCHAR(1000),
+    ma_admin_phan_hoi INTEGER       REFERENCES tai_khoan(ma_tai_khoan) ON DELETE SET NULL,
+    ngay_phan_hoi     TIMESTAMPTZ,
+    CHECK ((phan_hoi_admin IS NULL) = (ngay_phan_hoi IS NULL))
+);
+CREATE INDEX idx_nhan_xet_hien_moi ON nhan_xet (dang_hien, ngay_tao DESC);
+
 -- ---------- 5. KẾ HOẠCH HỌC TẬP (Planner) -----------------------------
 
 CREATE TABLE ke_hoach (
