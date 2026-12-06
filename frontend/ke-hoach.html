@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kế hoạch học tập — KTPMUD</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="thanh-tren">HỌC TẬP<span>Hệ thống gợi ý tín chỉ, xếp TKB và tính GPA/CPA</span></div>
+  <header class="dau-trang" id="dau-trang"></header>
+
+  <main class="noi-dung">
+    <div class="eyebrow">Kế hoạch học tập</div>
+    <h1>Kế hoạch học tập</h1>
+    <div class="phu">Lập lộ trình đến khi tốt nghiệp, hoặc xem cần đạt bao nhiêu điểm cho CPA mục tiêu.</div>
+
+    <label class="o-canh-cao">
+      <input type="checkbox" id="canh-cao">
+      <span>Tôi đang bị <b>cảnh cáo học vụ</b>: kỳ tới chỉ được đăng ký <b>8–14 tín chỉ</b> (bình thường 12–24).</span>
+    </label>
+
+    <nav class="cac-tab" role="tablist" aria-label="Các phần của kế hoạch học tập">
+      <button class="tab" role="tab" id="nut-tab-lo-trinh" data-tab="lo-trinh" aria-controls="tab-lo-trinh">Lộ trình học tập</button>
+      <button class="tab" role="tab" id="nut-tab-what-if" data-tab="what-if" aria-controls="tab-what-if">Mục tiêu CPA (What-if)</button>
+      <button class="tab" role="tab" disabled title="Chặng 6: mô hình ML">Dự báo (sắp có)</button>
+    </nav>
+
+    <!-- ===================== TAB LỘ TRÌNH (Planner) ===================== -->
+    <div id="tab-lo-trinh" role="tabpanel" hidden>
+      <div id="tb-lo-trinh" class="thong-bao"></div>
+
+      <section class="the">
+        <div class="the-ten">Tùy chọn lộ trình</div>
+        <div class="luoi-tuy-chon">
+          <fieldset class="nhom-chon">
+            <legend>Kịch bản</legend>
+            <div id="chon-kich-ban" class="cac-kich-ban"></div>
+          </fieldset>
+          <div class="cot-tuy-chon">
+            <div class="truong-muc-tieu">
+              <label for="lt-so-nam">Muốn tốt nghiệp sau (tính từ năm nhập học)</label>
+              <select id="lt-so-nam" class="chon-ky">
+                <option value="">— Không đặt —</option>
+                <option value="3">3 năm</option><option value="3.5">3,5 năm</option>
+                <option value="4">4 năm</option><option value="4.5">4,5 năm</option>
+                <option value="5">5 năm</option><option value="5.5">5,5 năm</option>
+                <option value="6">6 năm</option>
+              </select>
+              <div class="goi-y-nam" id="goi-y-nam" hidden>
+                <p id="goi-y-nam-chu"></p>
+                <button class="nut-phu" id="nut-ap-dung-nam">Áp dụng</button>
+              </div>
+            </div>
+            <div class="hang-so">
+              <div class="truong-muc-tieu">
+                <label for="lt-tc">Tín chỉ mỗi kỳ (<span class="muc-chinh">12–24</span>)</label>
+                <input id="lt-tc" class="o-diem" type="number" min="12" max="24" value="20" inputmode="numeric">
+              </div>
+              <div class="truong-muc-tieu">
+                <label for="lt-he">Kỳ hè (≤ <span class="tran-he">8</span>, 0 = không)</label>
+                <input id="lt-he" class="o-diem" type="number" min="0" max="8" value="0" inputmode="numeric">
+              </div>
+              <div class="truong-muc-tieu">
+                <label for="lt-bat-dau">Bắt đầu từ</label>
+                <select id="lt-bat-dau" class="chon-ky"></select>
+              </div>
+            </div>
+            <div class="truong-muc-tieu">
+              <label for="lt-mo-dun">Mô đun chuyên sâu</label>
+              <select id="lt-mo-dun" class="chon-mon"></select>
+              <div class="phu nho" id="mon-mo-dun"></div>
+            </div>
+            <div class="truong-muc-tieu">
+              <span class="nhan-truong">Tốt nghiệp</span>
+              <div class="hang-nut">
+                <label class="chon-o"><input type="radio" name="lt-tn" value="datn" checked> Đồ án tốt nghiệp + Thực tập (6 + 2 TC)</label>
+                <label class="chon-o"><input type="radio" name="lt-tn" value="nghien_cuu"> Đồ án nghiên cứu (8 TC)</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <fieldset class="nhom-chon">
+          <legend>Môn bổ trợ tự chọn (chọn 3) <span class="dem" id="dem-bo-tro">0/3</span></legend>
+          <div id="lt-bo-tro" class="luoi-bo-tro"></div>
+        </fieldset>
+      </section>
+
+      <section class="the">
+        <div class="the-dau">
+          <div>
+            <div class="the-ten">Lộ trình dự kiến</div>
+            <div class="phu" id="tom-tat-lo-trinh">—</div>
+          </div>
+          <button class="nut-chinh" id="nut-luu-lo-trinh">Lưu kế hoạch</button>
+        </div>
+        <ul class="danh-sach-nhac" id="nhac-lo-trinh"></ul>
+        <div class="dong-thoi-gian" id="dong-thoi-gian"></div>
+      </section>
+
+      <section class="the">
+        <div class="the-ten">Kế hoạch đã lưu</div>
+        <p class="phu" id="mo-ta-da-luu"></p>
+        <div class="cuon-ngang">
+          <table class="bang bang-da-luu" id="bang-da-luu">
+            <thead><tr><th>#</th><th>Kịch bản</th><th>Ngày lưu</th><th>Số môn</th><th>Tín chỉ</th><th>Kỳ cuối</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================== TAB MỤC TIÊU CPA (What-if) ===================== -->
+    <div id="tab-what-if" role="tabpanel" hidden>
+    <h2 class="tieu-de-tab">Muốn đạt CPA bao nhiêu?</h2>
+    <div class="phu">Chọn CPA mục tiêu, hệ thống lập kế hoạch kỳ tới: học môn nào, học lại môn nào, mỗi môn cần đạt bao nhiêu.
+      Ước tính theo quy chế từ điểm đã nhập, không lưu gì.</div>
+    <div id="thong-bao" class="thong-bao"></div>
+
+    <div id="khu-chinh" hidden>
+      <!-- Chọn mục tiêu -->
+      <section class="the chon-muc-tieu">
+        <div class="truong-muc-tieu">
+          <label for="cpa-muc-tieu">CPA mục tiêu</label>
+          <input id="cpa-muc-tieu" class="o-cpa" type="number" min="0" max="4" step="0.01" inputmode="decimal">
+        </div>
+        <div class="nut-xep-loai" id="nut-xep-loai" role="group" aria-label="Chọn nhanh theo xếp loại"></div>
+        <div class="truong-muc-tieu">
+          <label for="tc-toi-da">Tín chỉ tối đa kỳ tới (<span id="muc-ky-toi">12–24</span>)</label>
+          <input id="tc-toi-da" class="o-diem" type="number" min="12" max="24" value="24" inputmode="numeric">
+        </div>
+        <div class="truong-muc-tieu">
+          <label for="toi-da">Mỗi môn tôi nghĩ đạt tối đa</label>
+          <select id="toi-da" class="chon-ky">
+            <option value="A">A (8.5 trở lên)</option>
+            <option value="B+" selected>B+ (8.0 trở lên)</option>
+            <option value="B">B (7.0 trở lên)</option>
+            <option value="C+">C+ (6.5 trở lên)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Khối đỏ -->
+      <section class="hero">
+        <div>
+          <div class="hero-nho">CPA hiện tại → mục tiêu</div>
+          <div class="hero-so"><span id="cpa-hien-tai">—</span> → <span id="cpa-dich">—</span></div>
+          <div class="hero-nho" id="tom-tat">—</div>
+        </div>
+        <div class="hero-phai">
+          <div><span>Tín chỉ đã qua</span><b id="tc-da-qua">—</b></div>
+          <div><span>Tín chỉ còn lại</span><b id="tc-con-lai">—</b></div>
+          <div><span>Tín chỉ từng bị F</span><b id="tc-f">—</b></div>
+        </div>
+      </section>
+      <div id="canh-bao-ha" class="thong-bao loi" hidden></div>
+
+      <!-- Kế hoạch kỳ tới: kết hợp học tiếp + cải thiện -->
+      <section class="the">
+        <div class="the-dau">
+          <div>
+            <div class="the-ten">Kế hoạch kỳ tới</div>
+            <div class="phu">Môn mới theo kỳ khuyến nghị (đã xét môn tiên quyết) + môn nên học lại, kèm điểm cần đạt từng môn.</div>
+          </div>
+        </div>
+        <p class="ket-luan" id="ket-luan-ky-toi"></p>
+        <div class="cuon-ngang">
+          <table class="bang bang-ky-toi" id="bang-ky-toi" hidden>
+            <thead><tr><th>Môn</th><th>Loại</th><th>TC</th><th>Hiện tại</th><th>Cần đạt</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <details class="so-sanh" id="khung-so-sanh" hidden>
+          <summary>So sánh: học lại thêm bao nhiêu môn thì nhẹ hơn?</summary>
+          <table class="bang" id="bang-so-sanh">
+            <thead><tr><th>Học cải thiện</th><th>Mức chung cần</th><th>CPA cao nhất có thể</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </details>
+        <p class="phu nho">Hiện mọi môn coi như độ khó "Vừa". Chặng sau, mô hình ML sẽ ước lượng độ khó từng môn
+          (môn khó đòi điểm thấp hơn) và dự đoán khả năng đạt của bạn.</p>
+      </section>
+
+      <div class="luoi-danh-gia">
+        <!-- Cách 1 -->
+        <section class="the">
+          <div class="eyebrow">Tính đến khi tốt nghiệp</div>
+          <div class="the-ten">Các môn còn lại cần trung bình</div>
+          <div class="so-lon" id="tb-can">—</div>
+          <p class="phu" id="mo-ta-hoc-tiep"></p>
+        </section>
+
+        <!-- Cách 2 -->
+        <section class="the">
+          <div class="eyebrow">Chỉ học cải thiện</div>
+          <div class="the-ten">Học lại môn cũ để đạt ngay</div>
+          <p class="phu" id="mo-ta-cai-thien"></p>
+          <table class="bang bang-cai-thien" id="bang-cai-thien" hidden>
+            <thead><tr><th>Môn</th><th>Hiện tại</th><th>Cần đạt</th><th>CPA sau</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- Xếp hạng -->
+      <section class="the" id="the-xep-hang">
+        <div class="the-ten">Môn nào học lại thì CPA tăng nhiều nhất?</div>
+        <p class="phu" id="mo-ta-xep-hang"></p>
+        <div class="cuon-ngang">
+          <table class="bang" id="bang-xep-hang">
+            <thead><tr><th>Môn</th><th>TC</th><th>Hiện tại</th><th>CPA nếu học lại</th><th>Tăng</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Theo xếp loại -->
+      <section class="the">
+        <div class="the-ten">Theo xếp loại tốt nghiệp</div>
+        <table class="bang bang-muc-tieu" id="bang-muc-tieu">
+          <thead><tr><th>Xếp loại</th><th>CPA cần</th><th>TB cần đạt</th><th>Tương đương</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="phu nho">Giả sử từ nay không bị F thêm và chương trình có đúng <span id="tong-tc">126</span> tín chỉ tính CPA.
+          Chỉ là ước tính, không phải kết quả chính thức.</p>
+      </section>
+    </div>
+
+    <section class="the trong" id="khu-trong" hidden>
+      <div class="the-ten">Chưa có điểm nào</div>
+      <p class="phu">Vào trang <a href="/ket-qua.html">Kết quả học tập</a> nhập điểm các môn đã học trước.</p>
+    </section>
+    </div>
+  </main>
+
+  <footer class="chan-trang">
+    Đồ án môn học — không phải hệ thống chính thức của Đại học Bách khoa Hà Nội.
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/khung.js"></script>
+  <script src="/js/lo-trinh.js"></script>
+  <script src="/js/ke-hoach.js"></script>
+</body>
+</html>

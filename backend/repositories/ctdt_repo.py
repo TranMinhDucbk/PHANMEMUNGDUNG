@@ -41,3 +41,36 @@ def lay_ma_hp_trong_ctdt(conn, mssv):
         (mssv,),
     ).fetchall()
     return {r[0] for r in rows}
+
+
+def lay_quy_che(conn, mssv):
+    """Tổng TC, ngưỡng % TC bị F và bảng xếp loại theo CTĐT / quy chế của sinh viên."""
+    ct = conn.execute(
+        """
+        SELECT ct.tong_tc, q.nguong_tc_f_pct, q.ma_quy_che
+        FROM sinh_vien sv
+        JOIN chuong_trinh ct ON ct.ma_ctdt = sv.ma_ctdt
+        JOIN quy_che q       ON q.ma_quy_che = ct.ma_quy_che
+        WHERE sv.mssv = %s
+        """,
+        (mssv,),
+    ).fetchone()
+    rows = conn.execute(
+        """
+        SELECT ten_xep_loai, thu_bac, cpa_toi_thieu
+        FROM xep_loai_tot_nghiep WHERE ma_quy_che = %s ORDER BY thu_bac
+        """,
+        (ct[2],),
+    ).fetchall()
+    return {
+        "tong_tc": ct[0],
+        "nguong_pct": float(ct[1]),
+        "bang_xep_loai": [{"ten": r[0], "thu_bac": r[1], "cpa_toi_thieu": float(r[2])}
+                          for r in rows],
+    }
+
+
+def lay_tien_quyet(conn):
+    """Mọi quan hệ tiên quyết / học trước / song hành (bảng tien_quyet)."""
+    rows = conn.execute("SELECT ma_hp, ma_hp_truoc, loai FROM tien_quyet").fetchall()
+    return [{"ma_hp": r[0], "ma_hp_truoc": r[1], "loai": r[2]} for r in rows]

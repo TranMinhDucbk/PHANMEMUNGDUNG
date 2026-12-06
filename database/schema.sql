@@ -137,15 +137,17 @@ CREATE TABLE ket_qua (
 );
 -- Điểm chữ, điểm hệ 4 KHÔNG lưu: tra từ thang_diem theo quy chế của sinh viên (3NF).
 
-CREATE TABLE lich_ban (
-    mssv       VARCHAR(12) NOT NULL REFERENCES sinh_vien(mssv),
-    thu        SMALLINT    NOT NULL CHECK (thu BETWEEN 2 AND 8),   -- 8 = Chủ nhật
-    tiet_bat_dau SMALLINT  NOT NULL CHECK (tiet_bat_dau BETWEEN 1 AND 15),
-    tiet_ket_thuc SMALLINT NOT NULL CHECK (tiet_ket_thuc BETWEEN 1 AND 15),
-    ghi_chu    VARCHAR(100),
-    PRIMARY KEY (mssv, thu, tiet_bat_dau),
-    CHECK (tiet_bat_dau <= tiet_ket_thuc)
+CREATE TABLE lich_ban (                     -- theo GIỜ (migration 005), khớp file TKB của trường
+    ma_lich_ban   INTEGER      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    mssv          VARCHAR(12)  NOT NULL REFERENCES sinh_vien(mssv) ON DELETE CASCADE,
+    thu           SMALLINT     NOT NULL CHECK (thu BETWEEN 2 AND 8),   -- 8 = Chủ nhật
+    gio_bat_dau   TIME         NOT NULL,
+    gio_ket_thuc  TIME         NOT NULL,
+    ghi_chu       VARCHAR(100),
+    ngay_tao      TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CHECK (gio_bat_dau < gio_ket_thuc)
 );
+CREATE INDEX idx_lich_ban_mssv ON lich_ban (mssv, thu);
 
 -- Tài khoản đăng nhập (admin / user)
 CREATE TABLE tai_khoan (

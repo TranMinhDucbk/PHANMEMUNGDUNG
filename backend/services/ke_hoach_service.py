@@ -1,0 +1,158 @@
+"""Service kế hoạch học tập: lấy dữ liệu → gọi planner.py (thuần) → lưu nếu cần."""
+from backend.core.database import get_connection
+from backend.repositories import ctdt_repo, ke_hoach_repo, ket_qua_repo
+from backend.services import planner
+
+SO_KE_HOACH_TOI_DA = 10        # mỗi sinh viên lưu tối đa 10 kế hoạch
+
+
+class LoiKeHoach(Exception):
+    """Lựa chọn không hợp lệ (→ 400)."""
+
+
+class QuaNhieu(Exception):
+    """Đã lưu quá số kế hoạch cho phép (→ 409)."""
+
+
+class KhongTimThay(Exception):
+    """Không có kế hoạch (hoặc của người khác) (→ 404)."""
+
+
+def _ky_goi_y(cac_lan_hoc, khoa):
+    """Kỳ chính ngay sau kỳ gần nhất có lần học (kể cả đang học); chưa có gì → kỳ 1 của khóa."""
+    if not cac_lan_hoc:
+        return f"{khoa + 1955}1"
+    ky = planner.ky_tiep_theo(max(lh["ma_hoc_ky"] for lh in cac_lan_hoc))
+    return planner.ky_tiep_theo(ky) if ky.endswith("3") else ky
+
+
+def _bo_tro_tu_chon(mon_ctdt):
+    return [m for m in mon_ctdt if m["ma_nhom"] == "BO_TRO" and not m["bat_buoc"]]
+
+
+def lua_chon(mssv):
+    """Dữ liệu cho form: mô đun, môn bổ trợ tự chọn, mô đun đã chọn, kỳ bắt đầu gợi ý, giới hạn quy chế."""
+    with get_connection() as conn:
+        mon_ctdt = ctdt_repo.lay_mon_theo_ctdt(conn, mssv)
+        mo_dun = ke_hoach_repo.lay_mo_dun(conn, mssv)
+        tt = ke_hoach_repo.lay_thong_tin(conn, mssv)
+        lan_hoc = ket_qua_repo.lay_cac_lan_hoc(conn, mssv)
+    ten = {m["ma_hp"]: m for m in mon_ctdt}
+    return {
+        "mo_dun": [{**md, "mon": [{"ma_hp": hp, "ten_hp": ten[hp]["ten_hp"], "so_tc": ten[hp]["so_tc"]}
+                                  for hp in md["mon"] if hp in ten]} for md in mo_dun],
+        "bo_tro": [{"ma_hp": m["ma_hp"], "ten_hp": m["ten_hp"], "so_tc": m["so_tc"]} for m in _bo_tro_tu_chon(mon_ctdt)],
+        "ma_mo_dun": tt["ma_mo_dun"],
+        "ky_bat_dau_goi_y": _ky_goi_y(lan_hoc, tt["khoa"]),
+        "tc_toi_thieu_ky_chinh": planner.TC_TOI_THIEU_KY_CHINH,
+        "tc_toi_da_ky_chinh": planner.TC_TOI_DA_KY_CHINH,
+        "tc_toi_thieu_canh_cao": planner.TC_TOI_THIEU_CANH_CAO,
+        "tc_toi_da_canh_cao": planner.TC_TOI_DA_CANH_CAO,
+        "tc_toi_da_ky_he": planner.TC_TOI_DA_KY_HE,
+    }
+
+
+def _chuan_bi(conn, mssv, v):
+    """Đọc dữ liệu, kiểm tra lựa chọn. Trả hàm lap(kich_ban, tc_moi_ky, tc_ky_he) đã gắn sẵn mọi thứ khác,
+    và khóa của sinh viên. v: KeHoachVao."""
+    mon_ctdt = ctdt_repo.lay_mon_theo_ctdt(conn, mssv)
+    mo_dun = {md["ma_mo_dun"]: md["mon"] for md in ke_hoach_repo.lay_mo_dun(conn, mssv)}
+    tt = ke_hoach_repo.lay_thong_tin(conn, mssv)
+    lan_hoc = ket_qua_repo.lay_cac_lan_hoc(conn, mssv)
+
+    loi = []
+    if v.ma_mo_dun is not None and v.ma_mo_dun not in mo_dun:
+        loi.append(f"Mô đun {v.ma_mo_dun} không có trong chương trình đào tạo của bạn")
+    hop_le = {m["ma_hp"] for m in _bo_tro_tu_chon(mon_ctdt)}
+    loi += [f"{ma}: không phải môn bổ trợ tự chọn" for ma in v.bo_tro if ma not in hop_le]
+    if loi:
+        raise LoiKeHoach("; ".join(loi))
+
+    dang_hoc = {lh["ma_hp"] for lh in lan_hoc if lh["diem"] is None}
+    ket_qua = ket_qua_repo.lay_ket_qua(conn, mssv)
+    thang_diem = ket_qua_repo.lay_thang_diem(conn, mssv)
+    tien_quyet = ctdt_repo.lay_tien_quyet(conn)
+    ky_bat_dau = v.ky_bat_dau or _ky_goi_y(lan_hoc, tt["khoa"])
+
+    def lap(kich_ban, tc_moi_ky, tc_ky_he, tc_theo_ky=None):
+        try:
+            return planner.lap_lo_trinh(
+                ket_qua, thang_diem, mon_ctdt, tien_quyet, mo_dun,
+                {"ma_mo_dun": v.ma_mo_dun, "bo_tro": v.bo_tro, "tot_nghiep": v.tot_nghiep},
+                ky_bat_dau, tt["khoa"], kich_ban, tc_moi_ky, tc_ky_he, tc_theo_ky, dang_hoc,
+                canh_cao=v.canh_cao)
+        except ValueError as e:                 # vượt quy chế
+            raise LoiKeHoach(str(e))
+
+    return lap, tt["khoa"]
+
+
+def _lap(conn, mssv, v):
+    lap, _ = _chuan_bi(conn, mssv, v)
+    return lap(v.kich_ban, v.tc_moi_ky, v.tc_ky_he, v.tc_theo_ky)
+
+
+def goi_y_so_nam(mssv, v):
+    """Muốn tốt nghiệp sau v.so_nam năm (tính từ nhập học): có kịp không, nên học bao nhiêu TC mỗi kỳ."""
+    with get_connection() as conn:
+        lap, khoa = _chuan_bi(conn, mssv, v)
+    return planner.goi_y_so_nam(v.so_nam, khoa, lambda kb, tc, he: lap(kb, tc, he), v.kich_ban, v.tc_ky_he)
+
+
+def xem_truoc(mssv, v):
+    """Lập lộ trình để xem, KHÔNG lưu."""
+    with get_connection() as conn:
+        return _lap(conn, mssv, v)
+
+
+def luu(mssv, v):
+    """Lập lộ trình rồi lưu trong MỘT transaction; lưu luôn mô đun đã chọn vào hồ sơ sinh viên."""
+    with get_connection() as conn:
+        if ke_hoach_repo.dem_ke_hoach(conn, mssv) >= SO_KE_HOACH_TOI_DA:
+            raise QuaNhieu(f"Mỗi sinh viên lưu tối đa {SO_KE_HOACH_TOI_DA} kế hoạch, hãy xóa bớt")
+        lo_trinh = _lap(conn, mssv, v)
+        ma = ke_hoach_repo.tao_ke_hoach(conn, mssv, v.kich_ban)
+        for ky in lo_trinh["cac_ky"]:
+            ke_hoach_repo.them_hoc_ky_neu_chua_co(conn, ky["ma_hoc_ky"])
+            for m in ky["mon"]:
+                ke_hoach_repo.them_mon(conn, ma, ky["ma_hoc_ky"], m["ma_hp"])
+        if v.ma_mo_dun is not None:
+            ke_hoach_repo.dat_mo_dun(conn, mssv, v.ma_mo_dun)
+    return {"ma_ke_hoach": ma, **lo_trinh}
+
+
+def danh_sach(mssv):
+    with get_connection() as conn:
+        return ke_hoach_repo.lay_danh_sach(conn, mssv)
+
+
+def chi_tiet(mssv, ma_ke_hoach):
+    """Kế hoạch đã lưu, gom theo kỳ, ĐỐI CHIẾU với điểm hiện tại (môn nào đã qua / bị F / chưa học)."""
+    with get_connection() as conn:
+        kh = ke_hoach_repo.lay_ke_hoach(conn, ma_ke_hoach, mssv)
+        if kh is None:
+            raise KhongTimThay("Không có kế hoạch này")
+        lan_hoc = ket_qua_repo.lay_cac_lan_hoc(conn, mssv)
+        thang_diem = ket_qua_repo.lay_thang_diem(conn, mssv)
+    cac_ky = []
+    for m in kh.pop("mon"):
+        if not cac_ky or cac_ky[-1]["ma_hoc_ky"] != m["ma_hoc_ky"]:
+            cac_ky.append({"ma_hoc_ky": m["ma_hoc_ky"], "la_he": m["ma_hoc_ky"].endswith("3"),
+                           "tong_tc": 0, "mon": []})
+        cac_ky[-1]["mon"].append({"ma_hp": m["ma_hp"], "ten_hp": m["ten_hp"], "so_tc": m["so_tc"]})
+        cac_ky[-1]["tong_tc"] += m["so_tc"]
+    return {**kh, **planner.doi_chieu(cac_ky, lan_hoc, thang_diem)}
+
+
+def chot(mssv, ma_ke_hoach):
+    with get_connection() as conn:
+        if ke_hoach_repo.lay_ke_hoach(conn, ma_ke_hoach, mssv) is None:
+            raise KhongTimThay("Không có kế hoạch này")
+        ke_hoach_repo.chot(conn, ma_ke_hoach, mssv)
+    return {"ma_ke_hoach": ma_ke_hoach, "da_chot": True}
+
+
+def xoa(mssv, ma_ke_hoach):
+    with get_connection() as conn:
+        if ke_hoach_repo.xoa(conn, ma_ke_hoach, mssv) == 0:
+            raise KhongTimThay("Không có kế hoạch này")

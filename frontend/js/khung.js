@@ -8,7 +8,7 @@ const CAC_TRANG = {
   user: [
     { ma: "tong-quan", ten: "Tổng quan", duong_dan: "/tong-quan.html" },
     { ma: "ket-qua", ten: "Kết quả học tập", duong_dan: "/ket-qua.html" },
-    { ma: "ke-hoach", ten: "Kế hoạch học tập", duong_dan: null },        // chặng 5
+    { ma: "ke-hoach", ten: "Kế hoạch học tập", duong_dan: "/ke-hoach.html" },
     { ma: "danh-gia", ten: "Đánh giá", duong_dan: "/danh-gia.html" },
   ],
   admin: [
