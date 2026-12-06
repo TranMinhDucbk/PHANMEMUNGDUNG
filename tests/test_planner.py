@@ -346,3 +346,23 @@ def test_goi_y_that_nhat_quan():
     for n in (2, 2.5, 3, 4):
         r = goi_y_so_nam(n, 69, lambda kb, tc, he: lap(kich_ban=kb, tc=tc, he=he), "tuy_chinh", 0)
         assert (r["ky_tot_nghiep"] <= r["han"]) is r["kha_thi"], n
+
+
+# ---------- kỳ hiện tại ----------
+from datetime import date  # noqa: E402
+
+from backend.services.planner import ky_hien_tai_theo_ngay, ky_chinh_sau  # noqa: E402
+
+
+@pytest.mark.parametrize("ngay, ky", [
+    (date(2026, 12, 6), "20261"), (date(2027, 1, 15), "20261"), (date(2026, 9, 1), "20261"),
+    (date(2027, 2, 1), "20262"), (date(2027, 6, 30), "20262"), (date(2027, 7, 10), "20263"),
+    (date(2027, 8, 31), "20263"),
+])
+def test_ky_hien_tai_theo_ngay(ngay, ky):
+    assert ky_hien_tai_theo_ngay(ngay) == ky
+
+
+@pytest.mark.parametrize("vao, ra", [("20261", "20262"), ("20262", "20271"), ("20263", "20271")])
+def test_ky_chinh_sau(vao, ra):
+    assert ky_chinh_sau(vao) == ra

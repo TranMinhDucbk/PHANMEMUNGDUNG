@@ -13,6 +13,7 @@ python-multipart>=0.0.9
 
 # Xử lý dữ liệu và Machine Learning
 pandas>=2.2
+openpyxl>=3.1      # đọc file thời khóa biểu .xlsx của trường
 scikit-learn>=1.5
 
 # Kiểm thử

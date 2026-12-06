@@ -368,3 +368,16 @@ details.so-sanh summary { cursor: pointer; color: var(--do); font-weight: 650; }
 .goi-y-nam.ok { background: #edf7f0; color: var(--xanh-ok); border: 1px solid #cfe8d7; }
 .goi-y-nam.loi { background: var(--do-nhat); color: #8f1a1f; border: 1px solid #f3c9cb; }
 #lt-so-nam { width: auto; }
+
+/* ---- Kỳ hiện tại + môn đang học ---- */
+.ky-hien-tai { margin-top: 16px; }
+.hang-ky-ht { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+#ky-hien-tai { width: auto; }
+.the-ten.nho-hon { font-size: 14px; }
+.cac-chip { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--do-nhat); border: 1px solid #f3c9cb;
+  border-radius: 999px; padding: 4px 4px 4px 12px; font-size: 13px; }
+.chip-xoa { border: 0; background: none; color: #8f1a1f; font-size: 16px; line-height: 1; width: 24px; height: 24px; border-radius: 50%; }
+.chip-xoa:hover { background: #f3c9cb; }
+.hang-them-mon { display: flex; gap: 8px; flex-wrap: wrap; }
+.hang-them-mon .o-tim { flex: 1; min-width: 220px; }

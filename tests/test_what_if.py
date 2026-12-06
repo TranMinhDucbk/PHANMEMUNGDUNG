@@ -295,3 +295,15 @@ def test_ke_hoach_khong_con_gi_de_hoc():
     ctdt = [mon("MI1111", 1, 4)]
     r = kh(ds=[kq("MI1111", "20241", 9.0, 4)], ctdt=ctdt, cpa=3.5, toi_da=4.0)
     assert r["co_ke_hoach"] is False and r["cac_mon"] == []
+
+
+def test_ke_hoach_ky_toi_bo_mon_dang_hoc():
+    # ET2000 đang học kỳ này → không xếp lại; MI1121 "học trước" ET2000 vẫn được (coi như sắp học xong)
+    tq = [{"ma_hp": "MI1121", "ma_hp_truoc": "ET2000", "loai": "hoc_truoc"}]
+    moi = {m["ma_hp"] for m in kh(tq=tq, dang_hoc={"ET2000"})["cac_mon"]}
+    assert "ET2000" not in moi and "MI1121" in moi
+
+
+def test_ke_hoach_ky_toi_mon_dang_hoc_lai_khong_goi_y_cai_thien():
+    r = kh(cpa=3.9, toi_da=4.0, dang_hoc={"PH1111"})
+    assert "PH1111" not in {m["ma_hp"] for m in r["cac_mon"]}

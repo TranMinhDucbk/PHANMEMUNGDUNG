@@ -15,6 +15,25 @@
     <h1>Kế hoạch học tập</h1>
     <div class="phu">Lập lộ trình đến khi tốt nghiệp, hoặc xem cần đạt bao nhiêu điểm cho CPA mục tiêu.</div>
 
+    <div id="tb-chung" class="thong-bao"></div>
+    <!-- Kỳ hiện tại + môn đang học (dùng chung cho các tab) -->
+    <section class="the ky-hien-tai">
+      <div class="hang-ky-ht">
+        <label for="ky-hien-tai"><b>Kỳ hiện tại</b></label>
+        <select id="ky-hien-tai" class="chon-ky"></select>
+        <span class="phu nho" id="goi-y-ky-ht"></span>
+      </div>
+      <div class="the-ten nho-hon">Môn đang học kỳ này <span class="dem" id="dem-dang-hoc"></span></div>
+      <p class="phu nho">Lộ trình bắt đầu từ kỳ sau và coi các môn này là sẽ học xong. Cuối kỳ vào
+        <a href="/ket-qua.html">Kết quả học tập</a> điền điểm.</p>
+      <div class="cac-chip" id="cac-mon-dang-hoc"></div>
+      <div class="hang-them-mon">
+        <input id="o-them-dang-hoc" class="o-tim" list="ds-mon-ctdt" placeholder="Gõ mã hoặc tên môn, ví dụ ET3210" autocomplete="off">
+        <datalist id="ds-mon-ctdt"></datalist>
+        <button class="nut-phu" id="nut-them-dang-hoc">Thêm</button>
+      </div>
+    </section>
+
     <label class="o-canh-cao">
       <input type="checkbox" id="canh-cao">
       <span>Tôi đang bị <b>cảnh cáo học vụ</b>: kỳ tới chỉ được đăng ký <b>8–14 tín chỉ</b> (bình thường 12–24).</span>

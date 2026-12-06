@@ -17,7 +17,9 @@ class KeHoachVao(BaseModel):
     ma_mo_dun: str | None = Field(None, max_length=20, examples=["MD1"])
     bo_tro: list[str] = Field(default_factory=list, max_length=3, examples=[["EM1010", "ED3220", "ET3262"]])
     tot_nghiep: Literal["datn", "nghien_cuu"] = "datn"
-    ky_bat_dau: str | None = Field(None, pattern=r"^\d{4}[12]$", examples=["20261"])
+    ky_bat_dau: str | None = Field(None, pattern=r"^\d{4}[12]$", examples=["20262"])
+    # Kỳ đang học (sinh viên chọn); không gửi thì đoán theo ngày. Lộ trình bắt đầu từ kỳ chính sau kỳ này.
+    ky_hien_tai: str | None = Field(None, pattern=r"^\d{4}[123]$", examples=["20261"])
 
     @field_validator("tc_theo_ky")
     @classmethod

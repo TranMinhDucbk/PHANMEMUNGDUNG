@@ -218,7 +218,7 @@ def _he4_phan_so(x):
 
 
 def ke_hoach_ky_toi(ket_qua, thang_diem, mon_ctdt, tien_quyet, cpa_muc_tieu, he4_toi_da,
-                    tc_toi_da, do_kho=None, so_mon_hoc_lai_toi_da=3):
+                    tc_toi_da, do_kho=None, so_mon_hoc_lai_toi_da=3, dang_hoc=()):
     """Lập kế hoạch MỘT kỳ tới để CPA sau kỳ đạt mục tiêu, gồm:
       - môn mới: môn bắt buộc (tính CPA) chưa học, theo kỳ khuyến nghị từ thấp lên,
         đủ điều kiện tiên quyết, không vượt tc_toi_da;
@@ -228,7 +228,8 @@ def ke_hoach_ky_toi(ket_qua, thang_diem, mon_ctdt, tien_quyet, cpa_muc_tieu, he4
     xuống mức vừa đủ (môn Khó hạ trước). do_kho: {ma_hp: "Dễ"/"Vừa"/"Khó"} — chặng 6 (ML) điền;
     hiện chưa có thì mọi môn là "Vừa".
     tien_quyet: [{"ma_hp", "ma_hp_truoc", "loai"}]: tien_quyet = môn trước phải QUA;
-    hoc_truoc = phải đã HỌC (kể cả F); song_hanh = đã học hoặc học cùng kỳ."""
+    hoc_truoc = phải đã HỌC (kể cả F); song_hanh = đã học hoặc học cùng kỳ.
+    dang_hoc: môn đang học kỳ hiện tại (chưa có điểm) → coi như sẽ qua, không xếp vào kỳ tới."""
     do_kho = do_kho or {}
     cpa_dich = _he4_phan_so(cpa_muc_tieu)
     toi_da = _he4_phan_so(he4_toi_da)
@@ -249,11 +250,15 @@ def ke_hoach_ky_toi(ket_qua, thang_diem, mon_ctdt, tien_quyet, cpa_muc_tieu, he4
         tong_tc += kq["so_tc"]
         tong_diem += h * kq["so_tc"]
         mon = {"ma_hp": ma, "so_tc": kq["so_tc"], "h": h, "chu_hien_tai": muc["chu"]}
+        if ma in dang_hoc:
+            continue                                   # đang học lại / cải thiện ngay kỳ này
         if not muc["qua_mon"]:
             dang_f.append({**mon, "loai": "hoc_lai_f"})
         elif h < toi_da:
             co_the_cai_thien.append({**mon, "loai": "cai_thien"})
     co_the_cai_thien.sort(key=lambda m: (m["h"], -m["so_tc"], m["ma_hp"]))
+    da_qua |= set(dang_hoc)
+    da_hoc_ca_dang_hoc = set(tot) | set(dang_hoc)
 
     dieu_kien = {}
     for tq in tien_quyet:
@@ -263,15 +268,16 @@ def ke_hoach_ky_toi(ket_qua, thang_diem, mon_ctdt, tien_quyet, cpa_muc_tieu, he4
         for truoc, loai in dieu_kien.get(ma, []):
             if loai == "tien_quyet" and truoc not in da_qua:
                 return False
-            if loai == "hoc_truoc" and truoc not in tot:
+            if loai == "hoc_truoc" and truoc not in da_hoc_ca_dang_hoc:
                 return False
-            if loai == "song_hanh" and truoc not in tot and truoc not in trong_ky:
+            if loai == "song_hanh" and truoc not in da_hoc_ca_dang_hoc and truoc not in trong_ky:
                 return False
         return True
 
     ung_vien_moi = sorted(
         (m for m in mon_ctdt
-         if m["tinh_cpa"] and m["bat_buoc"] and m["so_tc"] > 0 and m["ky"] is not None and m["ma_hp"] not in tot),
+         if m["tinh_cpa"] and m["bat_buoc"] and m["so_tc"] > 0 and m["ky"] is not None
+         and m["ma_hp"] not in tot and m["ma_hp"] not in dang_hoc),
         key=lambda m: (m["ky"], m["ma_hp"]))
 
     def chon_mon_moi(con_cho):

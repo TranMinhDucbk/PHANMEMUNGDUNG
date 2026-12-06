@@ -1,5 +1,5 @@
 """API kế hoạch học tập (Planner). mssv LUÔN lấy từ token; kế hoạch của người khác → 404."""
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from backend.core.phan_quyen import lay_nguoi_dung_hien_tai
 from backend.schemas.ke_hoach import GoiYSoNamVao, KeHoachVao
@@ -15,9 +15,10 @@ def _mssv_cua(nguoi_dung):
 
 
 @router.get("/lua-chon")
-def lua_chon(nguoi_dung=Depends(lay_nguoi_dung_hien_tai)):
-    """Dữ liệu cho form: mô đun, môn bổ trợ, kỳ bắt đầu gợi ý, giới hạn tín chỉ theo quy chế."""
-    return kh.lua_chon(_mssv_cua(nguoi_dung))
+def lua_chon(ky_hien_tai: str | None = Query(None, pattern=r"^\d{4}[123]$", description="Kỳ đang học; bỏ trống = theo ngày"),
+             nguoi_dung=Depends(lay_nguoi_dung_hien_tai)):
+    """Dữ liệu cho form: mô đun, môn bổ trợ, kỳ hiện tại, kỳ bắt đầu gợi ý, giới hạn tín chỉ theo quy chế."""
+    return kh.lua_chon(_mssv_cua(nguoi_dung), ky_hien_tai)
 
 
 @router.post("/xem")

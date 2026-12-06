@@ -87,8 +87,9 @@ def sv(ten="test01"):
     return header(ten, "matkhau123")
 
 
+# ky_hien_tai cố định để test không phụ thuộc ngày chạy: kỳ hiện tại 20242 → lộ trình bắt đầu 20251
 VAO = {"kich_ban": "tuy_chinh", "tc_moi_ky": 12, "tc_ky_he": 0,
-       "ma_mo_dun": "MD1", "bo_tro": ["BT1", "BT2", "BT3"]}
+       "ma_mo_dun": "MD1", "bo_tro": ["BT1", "BT2", "BT3"], "ky_hien_tai": "20242"}
 
 
 # ---------- quyền ----------
@@ -109,13 +110,31 @@ def test_lua_chon(kh):
     d = client.get("/api/ke-hoach/lua-chon", headers=sv()).json()
     assert [m["ma_mo_dun"] for m in d["mo_dun"]] == ["MD1", "MD2"]
     assert {b["ma_hp"] for b in d["bo_tro"]} == {"BT1", "BT2", "BT3"}
-    assert d["ky_bat_dau_goi_y"] == "20251"                 # sau kỳ 20242 gần nhất
+    assert d["ky_bat_dau_goi_y"] > d["ky_hien_tai"]          # luôn sau kỳ hiện tại (theo ngày)
     assert (d["tc_toi_thieu_ky_chinh"], d["tc_toi_da_ky_chinh"], d["tc_toi_da_ky_he"]) == (12, 24, 8)
     assert (d["tc_toi_thieu_canh_cao"], d["tc_toi_da_canh_cao"]) == (8, 14)
 
 
-def test_lua_chon_chua_hoc_gi_bat_dau_ky_1_cua_khoa(kh):
-    assert client.get("/api/ke-hoach/lua-chon", headers=sv("khac01")).json()["ky_bat_dau_goi_y"] == "20241"
+def test_lua_chon_chua_hoc_gi_bat_dau_sau_ky_hien_tai(kh):
+    d = client.get("/api/ke-hoach/lua-chon", params={"ky_hien_tai": "20231"}, headers=sv("khac01")).json()
+    assert d["ky_bat_dau_goi_y"] == "20241"                 # không sớm hơn kỳ 1 của khóa 69
+
+
+@pytest.mark.parametrize("hien_tai, goi_y", [("20261", "20262"), ("20262", "20271"), ("20263", "20271"),
+                                              ("20241", "20251")])
+def test_lua_chon_theo_ky_hien_tai(kh, hien_tai, goi_y):
+    # TEST01 có lần học tới 20242 → gợi ý = muộn hơn của (sau kỳ hiện tại, sau 20242)
+    d = client.get("/api/ke-hoach/lua-chon", params={"ky_hien_tai": hien_tai}, headers=sv()).json()
+    assert d["ky_hien_tai"] == hien_tai and d["ky_bat_dau_goi_y"] == goi_y
+
+
+def test_lua_chon_ky_hien_tai_sai_422(kh):
+    assert client.get("/api/ke-hoach/lua-chon", params={"ky_hien_tai": "2026"}, headers=sv()).status_code == 422
+
+
+def test_xem_bat_dau_sau_ky_hien_tai(kh):
+    d = client.post("/api/ke-hoach/xem", json={**VAO, "ky_hien_tai": "20261"}, headers=sv()).json()
+    assert d["cac_ky"][0]["ma_hoc_ky"] >= "20262"
 
 
 # ---------- xem trước ----------

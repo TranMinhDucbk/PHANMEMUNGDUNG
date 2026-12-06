@@ -37,6 +37,21 @@ def ky_tiep_theo(ma_hoc_ky):
     return f"{nam}{ky + 1}" if ky < 3 else f"{nam + 1}1"
 
 
+def ky_hien_tai_theo_ngay(ngay):
+    """Kỳ đang diễn ra theo lịch năm học HUST (ước lượng, sinh viên đổi được):
+    tháng 9–12 và tháng 1 → HK1; tháng 2–6 → HK2; tháng 7–8 → kỳ hè. Năm học bắt đầu từ tháng 9.
+    6/12/2026 → '20261';  15/1/2027 → '20261';  3/3/2027 → '20262';  10/7/2027 → '20263'."""
+    nam = ngay.year if ngay.month >= 9 else ngay.year - 1
+    ky = 1 if ngay.month >= 9 or ngay.month == 1 else (2 if ngay.month <= 6 else 3)
+    return f"{nam}{ky}"
+
+
+def ky_chinh_sau(ma_hoc_ky):
+    """Kỳ chính (HK1/HK2) ngay sau một kỳ, bỏ qua kỳ hè: 20261 → 20262; 20262 → 20271; 20263 → 20271."""
+    ky = ky_tiep_theo(ma_hoc_ky)
+    return ky_tiep_theo(ky) if ky.endswith("3") else ky
+
+
 def thu_tu_ky(ma_hoc_ky, khoa):
     """Kỳ thứ mấy của khóa học (chỉ kỳ chính). K69 nhập học 2024: 20241 → 1, 20242 → 2, 20251 → 3."""
     nam_vao = khoa + 1955

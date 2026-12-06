@@ -21,7 +21,7 @@ let goiYNam = null;       // kết quả gợi ý theo số năm (để nút "Á
 
 async function khoiTaoLoTrinh() {
   try {
-    luaChonLt = await goiApi("/api/ke-hoach/lua-chon");
+    luaChonLt = await goiApi(`/api/ke-hoach/lua-chon?ky_hien_tai=${kyHienTai()}`);   // kyHienTai: ke-hoach.js
     veTuyChon();
     await Promise.all([xemLoTrinh(), taiDaLuu()]);
   } catch (loi) {
@@ -52,13 +52,7 @@ function veTuyChon() {
     khung.appendChild(nhan);
   }
 
-  // Kỳ bắt đầu: kỳ gợi ý + 5 kỳ chính sau đó
-  const chonKy = document.getElementById("lt-bat-dau");
-  let ky = lc.ky_bat_dau_goi_y;
-  for (let i = 0; i < 6; i++) {
-    chonKy.add(new Option(tenHocKy(ky) + (i === 0 ? " (gợi ý)" : ""), ky));
-    ky = ky.endsWith("1") ? ky.slice(0, 4) + "2" : `${Number(ky.slice(0, 4)) + 1}1`;
-  }
+  veKyBatDau();
 
   // Mô đun
   const chonMd = document.getElementById("lt-mo-dun");
@@ -95,6 +89,30 @@ function veTuyChon() {
   document.getElementById("nut-ap-dung-nam").addEventListener("click", apDungGoiYNam);
 }
 
+/* Kỳ bắt đầu: kỳ gợi ý (kỳ chính sau kỳ hiện tại) + 5 kỳ chính sau đó */
+function veKyBatDau() {
+  const chonKy = document.getElementById("lt-bat-dau");
+  chonKy.replaceChildren();
+  let ky = luaChonLt.ky_bat_dau_goi_y;
+  for (let i = 0; i < 6; i++) {
+    chonKy.add(new Option(tenHocKy(ky) + (i === 0 ? " (gợi ý)" : ""), ky));
+    ky = ky.endsWith("1") ? ky.slice(0, 4) + "2" : `${Number(ky.slice(0, 4)) + 1}1`;
+  }
+}
+
+/* Gọi lại khi đổi kỳ hiện tại hoặc thêm/bỏ môn đang học (ke-hoach.js). */
+async function taiLaiLoTrinh() {
+  if (!luaChonLt) return;
+  try {
+    luaChonLt = await goiApi(`/api/ke-hoach/lua-chon?ky_hien_tai=${kyHienTai()}`);
+    veKyBatDau();
+    tcTheoKy = {};
+    await Promise.all([xemLoTrinh(), taiDaLuu()]);
+  } catch (loi) {
+    hienThongBao(tbLoTrinh, loi.message);
+  }
+}
+
 function veMonMoDun() {
   const md = luaChonLt.mo_dun.find(x => x.ma_mo_dun === document.getElementById("lt-mo-dun").value);
   document.getElementById("mon-mo-dun").textContent = md
@@ -128,6 +146,7 @@ function docTuyChon() {
     bo_tro: [...document.querySelectorAll(".o-bo-tro:checked")].map(o => o.value),
     tot_nghiep: document.querySelector("input[name=lt-tn]:checked").value,
     ky_bat_dau: document.getElementById("lt-bat-dau").value,
+    ky_hien_tai: kyHienTai(),
   };
 }
 

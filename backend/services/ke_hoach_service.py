@@ -1,4 +1,6 @@
 """Service kế hoạch học tập: lấy dữ liệu → gọi planner.py (thuần) → lưu nếu cần."""
+from datetime import date
+
 from backend.core.database import get_connection
 from backend.repositories import ctdt_repo, ke_hoach_repo, ket_qua_repo
 from backend.services import planner
@@ -18,20 +20,28 @@ class KhongTimThay(Exception):
     """Không có kế hoạch (hoặc của người khác) (→ 404)."""
 
 
-def _ky_goi_y(cac_lan_hoc, khoa):
-    """Kỳ chính ngay sau kỳ gần nhất có lần học (kể cả đang học); chưa có gì → kỳ 1 của khóa."""
-    if not cac_lan_hoc:
-        return f"{khoa + 1955}1"
-    ky = planner.ky_tiep_theo(max(lh["ma_hoc_ky"] for lh in cac_lan_hoc))
-    return planner.ky_tiep_theo(ky) if ky.endswith("3") else ky
+def _ky_hien_tai(ky_hien_tai):
+    """Kỳ hiện tại sinh viên chọn; không gửi thì đoán theo ngày hôm nay."""
+    return ky_hien_tai or planner.ky_hien_tai_theo_ngay(date.today())
+
+
+def _ky_goi_y(cac_lan_hoc, khoa, ky_hien_tai):
+    """Lộ trình bắt đầu từ kỳ chính SAU kỳ hiện tại (kỳ hiện tại đã đăng ký xong, môn của nó là "đang học").
+    Nếu sinh viên đã có lần học ở kỳ còn muộn hơn thì bắt đầu sau kỳ đó. Không bao giờ gợi ý kỳ đã qua."""
+    ky = planner.ky_chinh_sau(ky_hien_tai)
+    if cac_lan_hoc:
+        ky = max(ky, planner.ky_chinh_sau(max(lh["ma_hoc_ky"] for lh in cac_lan_hoc)))
+    return max(ky, f"{khoa + 1955}1")
 
 
 def _bo_tro_tu_chon(mon_ctdt):
     return [m for m in mon_ctdt if m["ma_nhom"] == "BO_TRO" and not m["bat_buoc"]]
 
 
-def lua_chon(mssv):
-    """Dữ liệu cho form: mô đun, môn bổ trợ tự chọn, mô đun đã chọn, kỳ bắt đầu gợi ý, giới hạn quy chế."""
+def lua_chon(mssv, ky_hien_tai=None):
+    """Dữ liệu cho form: mô đun, môn bổ trợ tự chọn, mô đun đã chọn, kỳ hiện tại, kỳ bắt đầu gợi ý,
+    giới hạn quy chế."""
+    ky_hien_tai = _ky_hien_tai(ky_hien_tai)
     with get_connection() as conn:
         mon_ctdt = ctdt_repo.lay_mon_theo_ctdt(conn, mssv)
         mo_dun = ke_hoach_repo.lay_mo_dun(conn, mssv)
@@ -43,7 +53,9 @@ def lua_chon(mssv):
                                   for hp in md["mon"] if hp in ten]} for md in mo_dun],
         "bo_tro": [{"ma_hp": m["ma_hp"], "ten_hp": m["ten_hp"], "so_tc": m["so_tc"]} for m in _bo_tro_tu_chon(mon_ctdt)],
         "ma_mo_dun": tt["ma_mo_dun"],
-        "ky_bat_dau_goi_y": _ky_goi_y(lan_hoc, tt["khoa"]),
+        "ky_hien_tai": ky_hien_tai,
+        "ky_hien_tai_theo_ngay": planner.ky_hien_tai_theo_ngay(date.today()),
+        "ky_bat_dau_goi_y": _ky_goi_y(lan_hoc, tt["khoa"], ky_hien_tai),
         "tc_toi_thieu_ky_chinh": planner.TC_TOI_THIEU_KY_CHINH,
         "tc_toi_da_ky_chinh": planner.TC_TOI_DA_KY_CHINH,
         "tc_toi_thieu_canh_cao": planner.TC_TOI_THIEU_CANH_CAO,
@@ -72,7 +84,7 @@ def _chuan_bi(conn, mssv, v):
     ket_qua = ket_qua_repo.lay_ket_qua(conn, mssv)
     thang_diem = ket_qua_repo.lay_thang_diem(conn, mssv)
     tien_quyet = ctdt_repo.lay_tien_quyet(conn)
-    ky_bat_dau = v.ky_bat_dau or _ky_goi_y(lan_hoc, tt["khoa"])
+    ky_bat_dau = v.ky_bat_dau or _ky_goi_y(lan_hoc, tt["khoa"], _ky_hien_tai(v.ky_hien_tai))
 
     def lap(kich_ban, tc_moi_ky, tc_ky_he, tc_theo_ky=None):
         try:
