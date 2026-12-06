@@ -58,6 +58,19 @@ def doc_tuan(chu):
     return frozenset(tuan) or TAT_CA_TUAN
 
 
+def chu_tuan(tuan):
+    """Ngược lại của doc_tuan: {25..32, 34..42} → "25-32,34-42". Mọi tuần → "" (gửi JSON gọn hơn danh sách số)."""
+    tuan = sorted(tuan)
+    if not tuan or frozenset(tuan) == TAT_CA_TUAN:
+        return ""
+    doan, dau = [], tuan[0]
+    for truoc, sau in zip(tuan, tuan[1:] + [None]):
+        if sau != truoc + 1:
+            doan.append(str(dau) if dau == truoc else f"{dau}-{truoc}")
+            dau = sau
+    return ",".join(doan)
+
+
 def _cac_dong(noi_dung, ten_file):
     """Trả iterator các dòng (tuple giá trị) của file."""
     duoi = ten_file.lower().rsplit(".", 1)[-1]

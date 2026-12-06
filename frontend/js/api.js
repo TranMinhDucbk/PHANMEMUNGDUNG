@@ -31,8 +31,9 @@ function docThongBaoLoi(detail) {
 // ---------- Gọi API ----------
 /* goiApi("/api/cpa/TEST01")                                → GET
    goiApi("/api/ket-qua", { method: "PUT", json: {...} })   → gửi JSON
-   goiApi("/api/auth/dang-nhap", { method: "POST", form: {username, password} }) → gửi dạng form */
-async function goiApi(duongDan, { method = "GET", json, form } = {}) {
+   goiApi("/api/auth/dang-nhap", { method: "POST", form: {username, password} }) → gửi dạng form
+   goiApi("/api/tkb/doc-file", { method: "POST", tep: formData })  → tải file lên (multipart) */
+async function goiApi(duongDan, { method = "GET", json, form, tep } = {}) {
   const headers = {};
   let body;
 
@@ -44,6 +45,8 @@ async function goiApi(duongDan, { method = "GET", json, form } = {}) {
     body = JSON.stringify(json);
   } else if (form !== undefined) {
     body = new URLSearchParams(form);                         // username=...&password=...
+  } else if (tep !== undefined) {
+    body = tep;      // FormData: KHÔNG tự đặt Content-Type, trình duyệt tự thêm "multipart/form-data; boundary=..."
   }
 
   let phanHoi;

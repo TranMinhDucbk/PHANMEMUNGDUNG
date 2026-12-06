@@ -1,5 +1,6 @@
-/* Trang Kế hoạch học tập: khung trang + 2 tab.
+/* Trang Kế hoạch học tập: khung trang + 3 tab.
    - Tab "Lộ trình học tập" (Planner): code ở lo-trinh.js
+   - Tab "Thời khóa biểu": code ở tkb.js
    - Tab "Mục tiêu CPA" (What-if): code ở file này. Sinh viên chỉ chọn CPA mục tiêu (+ mức tối đa
      nghĩ mình đạt); GET /api/what-if trả kế hoạch kỳ tới, cách 1, cách 2. Không lưu gì. */
 const oThongBao = document.getElementById("thong-bao");
@@ -24,6 +25,7 @@ let lanGoi = 0;   // chỉ vẽ kết quả của lần gọi mới nhất
   await khoiTaoKyHienTai();
   khoiTaoLoTrinh();                 // lo-trinh.js
   khoiTaoWhatIf(toi);
+  khoiTaoTkb();                     // tkb.js
 })();
 
 /* ---------- Kỳ hiện tại + môn đang học ----------
@@ -195,7 +197,10 @@ function ganTab() {
   for (const nut of document.querySelectorAll(".tab[data-tab]")) {
     nut.addEventListener("click", () => { history.replaceState(null, "", `#${nut.dataset.tab}`); moTab(nut.dataset.tab); });
   }
-  const theoDiaChi = () => moTab(location.hash === "#what-if" ? "what-if" : "lo-trinh");
+  const theoDiaChi = () => {
+    const ten = location.hash.slice(1);
+    moTab(document.getElementById(`tab-${ten}`) ? ten : "lo-trinh");
+  };
   window.addEventListener("hashchange", theoDiaChi);      // bấm liên kết #what-if / #lo-trinh
   theoDiaChi();
 }

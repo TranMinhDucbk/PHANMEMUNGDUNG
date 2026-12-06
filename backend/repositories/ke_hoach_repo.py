@@ -107,3 +107,20 @@ def xoa(conn, ma_ke_hoach, mssv):
     """Xóa (ke_hoach_hoc_phan tự xóa theo nhờ ON DELETE CASCADE). Trả số dòng đã xóa."""
     return conn.execute("DELETE FROM ke_hoach WHERE ma_ke_hoach = %s AND mssv = %s",
                         (ma_ke_hoach, mssv)).rowcount
+
+
+def lay_mon_cua_ky(conn, mssv, ma_hoc_ky):
+    """Các môn của MỘT kỳ trong kế hoạch đang chốt (chưa chốt cái nào thì kế hoạch mới nhất).
+    Dùng để điền sẵn danh sách môn khi xếp thời khóa biểu."""
+    rows = conn.execute(
+        """
+        SELECT kh.ma_hp
+        FROM ke_hoach_hoc_phan kh
+        WHERE kh.ma_hoc_ky = %s
+          AND kh.ma_ke_hoach = (SELECT ma_ke_hoach FROM ke_hoach WHERE mssv = %s
+                                ORDER BY da_chot DESC, ngay_tao DESC, ma_ke_hoach DESC LIMIT 1)
+        ORDER BY kh.ma_hp
+        """,
+        (ma_hoc_ky, mssv),
+    ).fetchall()
+    return [r[0] for r in rows]

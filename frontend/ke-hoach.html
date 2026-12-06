@@ -42,6 +42,7 @@
     <nav class="cac-tab" role="tablist" aria-label="Các phần của kế hoạch học tập">
       <button class="tab" role="tab" id="nut-tab-lo-trinh" data-tab="lo-trinh" aria-controls="tab-lo-trinh">Lộ trình học tập</button>
       <button class="tab" role="tab" id="nut-tab-what-if" data-tab="what-if" aria-controls="tab-what-if">Mục tiêu CPA (What-if)</button>
+      <button class="tab" role="tab" id="nut-tab-tkb" data-tab="tkb" aria-controls="tab-tkb">Thời khóa biểu</button>
       <button class="tab" role="tab" disabled title="Chặng 6: mô hình ML">Dự báo (sắp có)</button>
     </nav>
 
@@ -127,6 +128,93 @@
           </table>
         </div>
       </section>
+    </div>
+
+    <!-- ===================== TAB THỜI KHÓA BIỂU ===================== -->
+    <div id="tab-tkb" role="tabpanel" hidden>
+      <div id="tb-tkb" class="thong-bao"></div>
+
+      <section class="the" id="tkb-da-luu" hidden>
+        <div class="the-dau">
+          <div>
+            <div class="the-ten">Thời khóa biểu đã lưu</div>
+            <div class="phu" id="tkb-mo-ta-da-luu"></div>
+          </div>
+          <div class="hang-nut">
+            <select id="tkb-ky-da-luu" class="chon-ky" aria-label="Kỳ"></select>
+            <button class="nut-phu" id="nut-xoa-tkb">Xóa</button>
+          </div>
+        </div>
+        <div class="cuon-ngang"><div class="luoi-tuan" id="tkb-luoi-da-luu"></div></div>
+        <div class="cuon-ngang">
+          <table class="bang bang-lop" id="tkb-bang-da-luu">
+            <thead><tr><th>Môn</th><th>Lớp</th><th>Loại</th><th>Lịch học</th><th>Tuần</th><th>Sĩ số</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="the">
+        <div class="the-ten">1. File thời khóa biểu của trường</div>
+        <p class="phu">Tải file TKB (<b>.xlsx</b> hoặc <b>.csv</b>, tối đa 10 MB) trường công bố cho kỳ đăng ký.
+          File chỉ được đọc để lấy lớp của các môn trong chương trình của bạn, <b>không lưu lại</b>.</p>
+        <div class="hang-them-mon">
+          <input type="file" id="tkb-file" accept=".xlsx,.csv">
+          <button class="nut-chinh" id="nut-doc-file">Đọc file</button>
+        </div>
+        <p class="phu nho" id="tkb-tom-tat-file"></p>
+        <ul class="danh-sach-nhac" id="tkb-doi-chieu"></ul>
+      </section>
+
+      <div id="tkb-sau-file" hidden>
+        <section class="the">
+          <div class="the-dau">
+            <div>
+              <div class="the-ten">2. Môn muốn học <span class="dem" id="tkb-dem-mon"></span></div>
+              <div class="phu">Điền sẵn môn đang học và môn của kỳ này trong kế hoạch. Mỗi môn: để hệ thống chọn lớp, hoặc tự chọn lớp.
+                Môn có thí nghiệm phải đăng ký <b>đủ lớp lý thuyết/bài tập và lớp thí nghiệm</b>: thiếu một phần thì hệ thống bỏ cả môn.</div>
+            </div>
+          </div>
+          <div id="tkb-ds-mon" class="tkb-ds-mon"></div>
+          <p class="phu nho" id="tkb-khong-mo"></p>
+          <div class="hang-them-mon">
+            <input id="tkb-o-them" class="o-tim" list="tkb-ds-co-lop" placeholder="Gõ mã môn, ví dụ ET3210" autocomplete="off">
+            <datalist id="tkb-ds-co-lop"></datalist>
+            <button class="nut-phu" id="tkb-nut-them">Thêm môn</button>
+          </div>
+        </section>
+
+        <section class="the">
+          <div class="the-ten">3. Giờ bận và ngày muốn nghỉ</div>
+          <p class="phu"><b>Giờ bận</b> (đi làm thêm…): hệ thống <b>không xếp lớp</b> vào giờ này. Lưu lại cho lần sau.</p>
+          <div id="tkb-gio-ban" class="tkb-gio-ban"></div>
+          <button class="nut-phu" id="tkb-them-gio-ban">+ Thêm giờ bận</button>
+          <p class="phu"><b>Ngày muốn nghỉ</b>: ưu tiên không học ngày này; không né được thì vẫn đưa phương án và báo.</p>
+          <div class="hang-nut" id="tkb-ngay-nghi"></div>
+        </section>
+
+        <div class="hang-xep">
+          <button class="nut-chinh" id="nut-xep-tkb">Xếp thời khóa biểu</button>
+          <span class="phu nho" id="tkb-trang-thai"></span>
+        </div>
+
+        <section class="the" id="tkb-ket-qua" hidden>
+          <div class="the-dau">
+            <div class="the-ten">4. Phương án</div>
+            <button class="nut-chinh" id="nut-luu-tkb">Lưu phương án 1</button>
+          </div>
+          <div class="cac-phuong-an" id="tkb-cac-pa" role="tablist" aria-label="Các phương án"></div>
+          <ul class="danh-sach-nhac" id="tkb-nhac"></ul>
+          <div class="cuon-ngang"><div class="luoi-tuan" id="tkb-luoi"></div></div>
+          <div class="cuon-ngang">
+            <table class="bang bang-lop" id="tkb-bang-lop">
+              <thead><tr><th>Môn</th><th>Lớp</th><th>Loại</th><th>Lịch học</th><th>Tuần</th><th>Sĩ số</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="phu nho">Kiểm tra lại trên trang đăng ký của trường trước khi đăng ký: sĩ số thay đổi liên tục.</p>
+        </section>
+      </div>
     </div>
 
     <!-- ===================== TAB MỤC TIÊU CPA (What-if) ===================== -->
@@ -259,6 +347,7 @@
   <script src="/js/api.js"></script>
   <script src="/js/khung.js"></script>
   <script src="/js/lo-trinh.js"></script>
+  <script src="/js/tkb.js"></script>
   <script src="/js/ke-hoach.js"></script>
 </body>
 </html>

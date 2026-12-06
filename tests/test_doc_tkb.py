@@ -6,7 +6,7 @@ import io
 import pytest
 from openpyxl import Workbook
 
-from backend.services.doc_tkb import LoiDocTkb, TAT_CA_TUAN, doc_gio, doc_tkb, doc_tuan, trung_lich
+from backend.services.doc_tkb import LoiDocTkb, TAT_CA_TUAN, chu_tuan, doc_gio, doc_tkb, doc_tuan, trung_lich
 
 COT = ["Kỳ", "Trường_Viện_Khoa", "Mã_lớp", "Mã_lớp_kèm", "Mã_HP", "Tên_HP", "Ghi_chú", "Thứ", "Thời_gian",
        "BĐ", "KT", "Tuần", "Phòng", "Cần_TN", "SLĐK", "SL_Max", "Trạng_thái", "Loại_lớp", "Mã_QL"]
@@ -119,3 +119,8 @@ def test_khong_co_dong_ten_cot():
 def test_file_sai(noi_dung, ten, chu):
     with pytest.raises(LoiDocTkb, match=chu):
         doc_tkb(noi_dung, ten, CTDT)
+
+
+@pytest.mark.parametrize("chu", ["25-32,34-42", "26,28,30", "1", "25-26,40", ""])
+def test_chu_tuan_nguoc_lai_doc_tuan(chu):
+    assert chu_tuan(doc_tuan(chu)) == chu

@@ -139,3 +139,29 @@ def test_khong_trung_phuong_an():
     r = xep(MON, ["A", "B", "C"], so_phuong_an=10)
     khoa = [tuple(sorted(lop_cua(pa))) for pa in r["phuong_an"]]
     assert len(khoa) == len(set(khoa))
+
+
+# ---------- môn cần thí nghiệm: phải có ĐỦ lớp chính + lớp TN mới đăng ký được ----------
+def test_moi_phuong_an_mon_can_tn_co_ca_lop_chinh_va_tn():
+    kq = xep(MON, ["A", "C"])
+    for pa in kq["phuong_an"]:
+        loai_c = {l["loai"] for l in pa["lop"] if l["ma_hp"] == "C"}
+        assert loai_c == {"LT+BT", "TN"}
+
+
+def test_gio_ban_chan_het_tn_thi_bo_ca_mon():
+    # Bận sáng thứ 3 và thứ 4 → cả 2 lớp TN của C đều trùng → C không đăng ký được, KHÔNG giữ lớp LT+BT
+    ban = [{"thu": 3, "bat_dau": 0, "ket_thuc": 720}, {"thu": 4, "bat_dau": 0, "ket_thuc": 720}]
+    kq = xep(MON, ["A", "C"], gio_ban=ban)
+    assert kq["khong_xep_duoc"] == [{"ma_hp": "C", "phan": "thí nghiệm", "ly_do": "mọi lớp đều trùng giờ bận"}]
+    assert all(l["ma_hp"] != "C" for pa in kq["phuong_an"] for l in pa["lop"])
+
+
+def test_tn_trung_lich_mon_khac_thi_bo_ca_mon():
+    # E chiếm sáng thứ 3 tuần 26–28 và sáng thứ 4 tuần 27–29 (cố định) → không chen được lớp TN nào của C
+    mon_tkb = {**MON, "E": mon(lop("E1", "E", "LT+BT", buoi(3, SANG, "26-28"), buoi(4, SANG, "27-29")))}
+    kq = xep(mon_tkb, ["C", "E"])
+    pa = kq["phuong_an"][0]
+    assert pa["bo_qua"] == ["C"]                                    # bỏ cả môn, ghi tên môn một lần
+    assert all(l["ma_hp"] != "C" for l in pa["lop"])                # không còn lớp LT+BT lẻ loi của C
+    assert lop_cua(pa) == {"E1"}

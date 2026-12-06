@@ -149,6 +149,31 @@ CREATE TABLE lich_ban (                     -- theo GIỜ (migration 005), khớ
 );
 CREATE INDEX idx_lich_ban_mssv ON lich_ban (mssv, thu);
 
+-- Thời khóa biểu đã lưu (migration 006): mỗi sinh viên mỗi kỳ 1 TKB. File TKB không lưu → lưu lịch lớp đã chọn
+CREATE TABLE tkb_lop (
+    ma_tkb_lop  INTEGER      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    mssv        VARCHAR(12)  NOT NULL REFERENCES sinh_vien(mssv) ON DELETE CASCADE,
+    ma_hoc_ky   VARCHAR(5)   NOT NULL REFERENCES hoc_ky(ma_hoc_ky),
+    ma_hp       VARCHAR(10)  NOT NULL REFERENCES hoc_phan(ma_hp),
+    ma_lop      VARCHAR(20)  NOT NULL,
+    loai        VARCHAR(20)  NOT NULL DEFAULT '',
+    ngay_luu    TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    UNIQUE (mssv, ma_hoc_ky, ma_lop)
+);
+CREATE INDEX idx_tkb_lop_sv_ky ON tkb_lop (mssv, ma_hoc_ky);
+
+CREATE TABLE tkb_buoi (
+    ma_tkb_buoi   INTEGER      GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    ma_tkb_lop    INTEGER      NOT NULL REFERENCES tkb_lop(ma_tkb_lop) ON DELETE CASCADE,
+    thu           SMALLINT     NOT NULL CHECK (thu BETWEEN 2 AND 8),
+    gio_bat_dau   TIME         NOT NULL,
+    gio_ket_thuc  TIME         NOT NULL,
+    tuan          VARCHAR(200) NOT NULL DEFAULT '',   -- "25-32,34-42"; '' = cả kỳ
+    phong         VARCHAR(50)  NOT NULL DEFAULT '',
+    CHECK (gio_bat_dau < gio_ket_thuc)
+);
+CREATE INDEX idx_tkb_buoi_lop ON tkb_buoi (ma_tkb_lop);
+
 -- Tài khoản đăng nhập (admin / user)
 CREATE TABLE tai_khoan (
     ma_tai_khoan   INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

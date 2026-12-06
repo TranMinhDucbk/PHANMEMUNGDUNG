@@ -104,6 +104,9 @@ def xep(mon_tkb, danh_sach_mon, co_dinh=None, gio_ban=(), ngay_nghi=(), so_phuon
             continue
         chinh, tn = cac_goi(mon_tkb[ma]["lop"])
         chon = set(co_dinh.get(ma, []))
+        # Môn cần thí nghiệm: trường chỉ cho đăng ký khi có ĐỦ lớp chính (LT/BT) VÀ lớp TN.
+        # Một phần không xếp được (trùng giờ bận) → cả môn không xếp được, không giữ phần còn lại.
+        cac_phan, loi = [], None
         for ten, goi, la_tn in ((ma, chinh, False), (ma + "/TN", tn, True)):
             if not goi:
                 continue
@@ -114,10 +117,14 @@ def xep(mon_tkb, danh_sach_mon, co_dinh=None, gio_ban=(), ngay_nghi=(), so_phuon
             # Giờ bận là bắt buộc: bỏ gói có buổi trùng giờ bận
             goi = [g for g in goi if not any(_trung_gio_ban(b, gio_ban) for l in g for b in l["buoi"])]
             if not goi:
-                khong_xep.append({"ma_hp": ma, "phan": "thí nghiệm" if la_tn else "lớp chính",
-                                  "ly_do": "mọi lớp đều trùng giờ bận" if not chon else "lớp đã chọn trùng giờ bận"})
+                loi = loi or {"ma_hp": ma, "phan": "thí nghiệm" if la_tn else "lớp chính",
+                              "ly_do": "mọi lớp đều trùng giờ bận" if not (chon & ma_trong_goi) else "lớp đã chọn trùng giờ bận"}
                 continue
-            bien.append((ten, ma, la_tn, gop_goi_trung_lich(goi)))
+            cac_phan.append((ten, ma, la_tn, gop_goi_trung_lich(goi)))
+        if loi:
+            khong_xep.append(loi)
+        else:
+            bien.extend(cac_phan)
 
     # Biến ít lựa chọn trước (dễ cắt nhánh sớm); trong mỗi biến, gói còn chỗ + ít ngày trước
     bien.sort(key=lambda x: len(x[3]))
@@ -139,13 +146,23 @@ def xep(mon_tkb, danh_sach_mon, co_dinh=None, gio_ban=(), ngay_nghi=(), so_phuon
         return sum(_lop_day(l) for _, x in chon if x for l in x["goi"])
 
     def gan_tn(cho_phep_bo):
-        """Gán lớp thí nghiệm cho từng môn cần TN. Trả (các lựa chọn TN, số TN bỏ qua) hoặc None."""
+        """Gán lớp thí nghiệm cho từng môn cần TN (môn đã bỏ ở lớp chính thì bỏ luôn TN).
+        Trả (các lựa chọn TN, các buổi, 0) hoặc None nếu có môn không chen được lớp TN nào."""
         ket, buoi = [], list(buoi_hien_tai)
+
+        # Môn nào lớp chính đã bị bỏ (xếp không được) thì không cần lớp TN của môn đó
+        da_bo = {ten for ten, x in chon_hien_tai if x is None}
 
         def tiep(j, bo):
             if j == len(bien_tn):
                 return bo
-            ten, _, _, goi = bien_tn[j]
+            ten, ma, _, goi = bien_tn[j]
+            if ma in da_bo:
+                ket.append((ten, None))
+                kq = tiep(j + 1, bo)
+                if kq is None:
+                    ket.pop()
+                return kq
             ngay = {b["thu"] for b in buoi}
             for x in sorted(goi, key=lambda x: (len({b["thu"] for l in x["goi"] for b in l["buoi"]} - ngay),
                                                 len({b["thu"] for l in x["goi"] for b in l["buoi"]} & set(ngay_nghi)),
@@ -160,12 +177,8 @@ def xep(mon_tkb, danh_sach_mon, co_dinh=None, gio_ban=(), ngay_nghi=(), so_phuon
                     return kq
                 del buoi[len(buoi) - len(moi):]
                 ket.pop()
-            if cho_phep_bo:
-                ket.append((ten, None))
-                kq = tiep(j + 1, bo + 1)
-                if kq is not None:
-                    return kq
-                ket.pop()
+            # Không có lớp TN nào vừa → KHÔNG được giữ lớp chính một mình (trường không cho đăng ký):
+            # nhánh này hỏng, quay lui để chọn lớp chính khác, hoặc (khi cho phép bỏ) bỏ cả môn ở lớp chính.
             return None
 
         bo = tiep(0, 0)
@@ -239,7 +252,8 @@ def xep(mon_tkb, danh_sach_mon, co_dinh=None, gio_ban=(), ngay_nghi=(), so_phuon
         for ten, x in chon:
             ma = ten.split("/")[0]
             if x is None:
-                bo.append(ten)
+                if "/" not in ten:               # bỏ môn = bỏ cả lớp chính lẫn TN, chỉ ghi tên môn một lần
+                    bo.append(ten)
                 continue
             for k, l in enumerate(x["goi"]):
                 lop_ra.append({"ma_hp": ma, "ten_hp": mon_tkb[ma]["ten_hp"], "ma_lop": l["ma_lop"],
