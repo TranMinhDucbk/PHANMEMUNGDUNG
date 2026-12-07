@@ -26,3 +26,7 @@ tutorial/
 
 
 Claude outputs/
+
+# ML: ket qua khao sat (du lieu ca nhan, an danh) va file mo hinh da train - khong day len Git
+ml/khao_sat/
+ml/models/

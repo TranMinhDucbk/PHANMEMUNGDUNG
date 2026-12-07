@@ -9,6 +9,10 @@ DB_PORT = os.getenv("DB_PORT", "5432")
 DB_NAME = os.getenv("DB_NAME", "ktpmud")
 DB_USER = os.getenv("DB_USER", "postgres")
 DB_PASSWORD = os.getenv("DB_PASSWORD", "")
+# Khi deploy (Neon, Render…): nhà cung cấp cho MỘT chuỗi kết nối, ví dụ
+#   postgresql://user:matkhau@ep-xxx.neon.tech/ktpmud?sslmode=require
+# Có DATABASE_URL thì dùng nó và bỏ qua các DB_* ở trên; không có thì dùng DB_* (máy cá nhân).
+DATABASE_URL = os.getenv("DATABASE_URL", "")
 
 # Đăng nhập
 SECRET_KEY = os.getenv("SECRET_KEY")

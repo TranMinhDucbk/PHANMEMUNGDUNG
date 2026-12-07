@@ -1,7 +1,8 @@
 """Điểm khởi động backend.
-Chạy: uvicorn backend.main:app --reload
+Chạy trên máy: uvicorn backend.main:app --reload
+Chạy trên Render: uvicorn backend.main:app --host 0.0.0.0 --port $PORT   (Render cho biết cổng qua biến PORT)
 Giao diện: http://127.0.0.1:8000/   ·   Tài liệu API: http://127.0.0.1:8000/docs"""
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
@@ -10,6 +11,17 @@ from backend.routers import auth, gpa, ke_hoach, ket_qua, nhan_xet, quan_tri, tk
 app = FastAPI(title="KTPMUD API", description="Gợi ý tín chỉ, xếp TKB, tính GPA/CPA")
 # Nén gzip phản hồi lớn hơn 1 KB (trình duyệt tự giải nén). Danh sách lớp đọc từ file TKB ~450 KB → ~30 KB.
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+
+
+@app.middleware("http")
+async def khong_dung_ban_cu(request: Request, call_next):
+    """File giao diện (HTML/CSS/JS): bảo trình duyệt LUÔN hỏi lại máy chủ trước khi dùng bản đã lưu.
+    Không đổi thì máy chủ trả 304 (rất nhẹ); có bản mới (vừa deploy) thì tải bản mới.
+    Tránh lỗi trình duyệt dùng api.js cũ sau khi cập nhật (đã gặp ở chặng 5)."""
+    phan_hoi = await call_next(request)
+    if not request.url.path.startswith(("/api", "/docs", "/openapi")):
+        phan_hoi.headers["Cache-Control"] = "no-cache"
+    return phan_hoi
 
 app.include_router(auth.router)
 app.include_router(gpa.router)

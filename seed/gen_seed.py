@@ -1,4 +1,5 @@
-"""Sinh seed.sql từ các file CSV (hoc_phan_ET1.csv, mo_dun_ET1.csv, thang_diem.csv)."""
+"""Sinh seed.sql từ các file CSV (hoc_phan_ET1.csv, mo_dun_ET1.csv, thang_diem.csv, tien_quyet_ET1.csv,
+khoi_kien_thuc.csv, khoi_hoc_phan_ET1.csv)."""
 import csv, sys, os
 
 src = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -42,10 +43,39 @@ for ma, ten, tc, sohp, cpa in GROUP.values():
     L.append(f"INSERT INTO nhom_hoc_phan VALUES ('ET1', {q(ma)}, {q(ten)}, {tc}, {q(sohp)}, {q(cpa)});")
 L.append("")
 
+# ---- Khối kiến thức (chặng 6, ML): nhóm môn theo NỘI DUNG (Toán, Tín hiệu, Lập trình...) ----
+co_khoi = os.path.exists(os.path.join(src, "khoi_kien_thuc.csv"))
+khoi = rows("khoi_kien_thuc.csv") if co_khoi else []
+for r in khoi:
+    L.append(f"INSERT INTO khoi_kien_thuc VALUES ({q(r['ma_khoi'])}, {q(r['ten_khoi'])}, {int(r['thu_tu'])});")
+L.append("")
+
 hp = rows("hoc_phan_ET1.csv")
 for r in hp:
     L.append(f"INSERT INTO hoc_phan VALUES ({q(r['ma_hp'])}, {q(r['ten_hp'])}, {int(r['so_tc'])});")
 L.append("")
+
+# Môn → khối. Kiểm tra: mã khối có thật, mã môn có thật, không gán 2 lần, mọi môn TÍNH CPA đều có khối
+# (môn không tính CPA — ngoại ngữ, GDQP, GDTC — để trống: ML không dùng).
+if co_khoi and os.path.exists(os.path.join(src, "khoi_hoc_phan_ET1.csv")):
+    ma_khoi = {r["ma_khoi"] for r in khoi}
+    known = {r["ma_hp"] for r in hp}
+    da_gan = {}
+    for i, r in enumerate(rows("khoi_hoc_phan_ET1.csv"), start=2):
+        m, kh = r["ma_hp"].strip(), r["ma_khoi"].strip()
+        if kh not in ma_khoi:
+            sys.exit(f"khoi_hoc_phan_ET1.csv dòng {i}: khối '{kh}' không có trong khoi_kien_thuc.csv")
+        if m not in known:
+            sys.exit(f"khoi_hoc_phan_ET1.csv dòng {i}: mã học phần '{m}' không có trong hoc_phan_ET1.csv")
+        if m in da_gan:
+            sys.exit(f"khoi_hoc_phan_ET1.csv dòng {i}: {m} đã gán khối {da_gan[m]}")
+        da_gan[m] = kh
+        L.append(f"UPDATE hoc_phan SET ma_khoi = {q(kh)} WHERE ma_hp = {q(m)};")
+    thieu = [r["ma_hp"] for r in hp if r["tinh_cpa"] == "1" and r["ma_hp"] not in da_gan]
+    if thieu:
+        sys.exit("Môn tính CPA chưa có khối: " + ", ".join(thieu))
+    print(f"khoi: {len(khoi)} khối, {len(da_gan)} môn")
+    L.append("")
 for r in hp:
     ky = [int(k) for k in r["ky_hoc_khuyen_nghi"].split(",") if k.strip()]
     ky_tu, ky_den = (min(ky), max(ky)) if ky else (None, None)

@@ -52,11 +52,21 @@ CREATE TABLE nhom_hoc_phan (
     PRIMARY KEY (ma_ctdt, ma_nhom)
 );
 
+-- Khối kiến thức (migration 007, cho ML): nhóm môn theo NỘI DUNG, khác nhom_hoc_phan (nhóm theo CTĐT).
+-- Ví dụ ET2031 (C/C++) và ET2050 (Lý thuyết mạch) cùng nhóm "Cơ sở và cốt lõi ngành" nhưng khác khối.
+CREATE TABLE khoi_kien_thuc (
+    ma_khoi   VARCHAR(20)  PRIMARY KEY,               -- ví dụ 'TOAN', 'TIN_HIEU'
+    ten_khoi  VARCHAR(100) NOT NULL UNIQUE,
+    thu_tu    SMALLINT     NOT NULL UNIQUE             -- thứ tự hiển thị
+);
+
 -- Thuộc tính riêng của học phần, không phụ thuộc chương trình
 CREATE TABLE hoc_phan (
     ma_hp   VARCHAR(10)  PRIMARY KEY,
     ten_hp  VARCHAR(200) NOT NULL,
-    so_tc   SMALLINT     NOT NULL CHECK (so_tc >= 0)
+    so_tc   SMALLINT     NOT NULL CHECK (so_tc >= 0),
+    -- Khối kiến thức (migration 007). NULL = môn không tính CPA, hoặc môn mới chưa phân khối
+    ma_khoi VARCHAR(20)  REFERENCES khoi_kien_thuc(ma_khoi)
 );
 
 -- Học phần nằm trong chương trình nào, thuộc nhóm nào, kỳ khuyến nghị

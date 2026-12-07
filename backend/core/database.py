@@ -4,7 +4,9 @@ from backend.core import config
 
 
 def get_connection():
-    return psycopg.connect(
+    if config.DATABASE_URL:                      # trên cloud: một chuỗi kết nối (có sslmode=require)
+        return psycopg.connect(config.DATABASE_URL)
+    return psycopg.connect(                      # trên máy cá nhân: từng tham số trong .env
         host=config.DB_HOST,
         port=config.DB_PORT,
         dbname=config.DB_NAME,

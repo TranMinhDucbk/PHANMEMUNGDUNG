@@ -1,0 +1,49 @@
+{
+  "nguon": "gia_dinh_nhom",
+  "ghi_chu": "THAM SỐ TẠM do nhóm tự đặt (chưa phải số liệu khảo sát). Khi có CSV khảo sát sẽ thay bằng tham_so_khao_sat.json. Mọi dữ liệu sinh ra là GIẢ LẬP.",
+  "hat_giong": 42,
+  "ma_ctdt": "ET1",
+  "ky_hien_tai": "20261",
+  "so_sinh_vien_theo_khoa": {"66": 150, "67": 150, "68": 150, "69": 150},
+
+  "trung_binh_goc": 7.3,
+  "do_lech_nang_luc_chung": 0.9,
+  "do_lech_nang_luc_khoi": 0.6,
+  "do_lech_nhieu": 0.9,
+
+  "_do_kho_khoi": "Thang 1 (rất dễ) – 5 (rất khó), giống câu B1 của khảo sát. Điểm bị trừ = (độ khó − 3) × he_so_do_kho",
+  "he_so_do_kho": 0.9,
+  "do_kho_khoi": {
+    "TOAN": 3.8, "VAT_LY": 3.6, "LAP_TRINH": 3.3, "MACH_DIEN_TU": 3.7, "TIN_HIEU": 3.9,
+    "TRUONG_SONG": 4.1, "MAY_TINH": 3.4, "CHINH_TRI": 2.4, "KY_NANG": 1.9, "THUC_HANH": 2.2
+  },
+  "_do_kho_mon": "Chênh lệch độ khó của một môn so với khối của nó (cùng thang 1–5), giống câu D1–D2",
+  "do_kho_mon": {
+    "MI1131": 0.3, "MI1141": 0.2, "MI2010": -0.3, "PH1122": 0.2, "IT1110": -0.4,
+    "ET2050": 0.3, "ET3230": 0.3, "ET2080": -0.4, "ET4020": 0.2, "ET2072": -0.3,
+    "ET3210": 0.2, "ET2000": -0.3, "ET2021": -0.3
+  },
+
+  "_tuong_quan": "Tương quan năng lực giữa các khối (giống câu C1). Cặp không ghi = tuong_quan_mac_dinh",
+  "tuong_quan_mac_dinh": 0.25,
+  "tuong_quan": [
+    ["TOAN", "TIN_HIEU", 0.55], ["TOAN", "TRUONG_SONG", 0.5], ["TOAN", "VAT_LY", 0.45],
+    ["VAT_LY", "TRUONG_SONG", 0.5], ["VAT_LY", "MACH_DIEN_TU", 0.4],
+    ["LAP_TRINH", "MAY_TINH", 0.6], ["MACH_DIEN_TU", "MAY_TINH", 0.45],
+    ["TIN_HIEU", "TRUONG_SONG", 0.45], ["CHINH_TRI", "KY_NANG", 0.4],
+    ["TOAN", "CHINH_TRI", 0.05], ["LAP_TRINH", "CHINH_TRI", 0.05]
+  ],
+
+  "_mon_truoc": "Điểm cộng thêm = he_so_mon_truoc × (TB điểm các môn học trước của môn này − trung_binh_goc), theo bảng tien_quyet (giống câu F3)",
+  "he_so_mon_truoc": 0.3,
+
+  "_hoc_lai": "Bị F thì học lại (giống câu F1); D/D+ có thể học cải thiện (câu F2). Lần học lại được cộng thêm điểm",
+  "ti_le_hoc_lai_khi_f": 0.9,
+  "ti_le_cai_thien_khi_d": 0.12,
+  "diem_cong_khi_hoc_lai": 1.0,
+  "ti_le_hoc_lai_ky_he": 0.4,
+  "so_lan_hoc_toi_da": 3,
+
+  "ti_le_do_an_nghien_cuu": 0.15,
+  "ky_mon_bo_tro_khong_co_ky": 6
+}
