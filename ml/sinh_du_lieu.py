@@ -251,7 +251,8 @@ def doc_ctdt(conn, ma_ctdt):
         """, (ma_ctdt,)).fetchall()]
     ma = {m["ma_hp"] for m in mon}
     tq = [{"ma_hp": r[0], "ma_hp_truoc": r[1], "loai": r[2]}
-          for r in conn.execute("SELECT ma_hp, ma_hp_truoc, loai FROM tien_quyet").fetchall()
+          for r in conn.execute("SELECT ma_hp, ma_hp_truoc, loai FROM tien_quyet WHERE ma_ctdt = %s",
+                                (ma_ctdt,)).fetchall()
           if r[0] in ma and r[1] in ma]
     md = {}
     for r in conn.execute("SELECT ma_mo_dun, ma_hp FROM mo_dun_hoc_phan WHERE ma_ctdt = %s ORDER BY ma_hp",

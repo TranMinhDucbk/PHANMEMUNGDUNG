@@ -56,8 +56,11 @@ def db(monkeypatch):
     monkeypatch.setattr(xac_thuc_service, "kiem_tra_ma", _kiem_tra_ma_gia)
     monkeypatch.setattr(sinh_vien_repo, "lay_sinh_vien", lambda c, m: d.sinh_vien.get(m))
     monkeypatch.setattr(sinh_vien_repo, "tao_sinh_vien",
-                        lambda c, m, *a: d.sinh_vien.__setitem__(m, {"mssv": m}))
+                        lambda c, m, ho_dem, ten, ma_ctdt, khoa: d.sinh_vien.__setitem__(
+                            m, {"mssv": m, "ma_ctdt": ma_ctdt, "khoa": khoa}))
     monkeypatch.setattr(sinh_vien_repo, "ctdt_ton_tai", lambda c, ma: ma == "ET1")
+    monkeypatch.setattr(sinh_vien_repo, "chon_ctdt_theo_khoa",
+                        lambda c, ma, khoa: ("ET1-K70" if khoa >= 70 else "ET1") if ma == "ET1" else None)
     # Repository điểm: chỉ TEST01 có dữ liệu
     monkeypatch.setattr(gpa_router, "lay_thang_diem",
                         lambda c, m: THANG_DIEM if m in d.sinh_vien else [])
@@ -143,6 +146,13 @@ def test_dang_ky_sai_ma_400_khong_tao_gi(db):
 def test_dang_ky_luu_email(db):
     r = client.post("/api/auth/dang-ky", json={**DANG_KY, "email": " Minh.NN@SIS.hust.edu.vn "})
     assert r.json()["email"] == "minh.nn@sis.hust.edu.vn"
+
+
+@pytest.mark.parametrize("khoa, ma_ctdt", [(69, "ET1"), (66, "ET1"), (70, "ET1-K70"), (71, "ET1-K70")])
+def test_dang_ky_tu_chon_ctdt_theo_khoa(db, khoa, ma_ctdt):
+    """Ngành ET1: K69 trở về trước dùng CTĐT 'ET1', K70 trở đi 'ET1-K70' (trình duyệt vẫn gửi ma_ctdt = ET1)."""
+    assert client.post("/api/auth/dang-ky", json={**DANG_KY, "khoa": khoa}).status_code == 201
+    assert db.sinh_vien["20241425"]["ma_ctdt"] == ma_ctdt
 
 
 def test_dang_ky_ctdt_khong_ton_tai(db):

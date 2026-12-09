@@ -30,8 +30,10 @@ def dang_ky(du_lieu):
             raise LoiDangKy("Tên đăng nhập đã được dùng")
         if tai_khoan_repo.tim_theo_mssv(conn, du_lieu.mssv):
             raise LoiDangKy("MSSV này đã có tài khoản")
-        if not sinh_vien_repo.ctdt_ton_tai(conn, du_lieu.ma_ctdt):
-            raise LoiDangKy(f"Không có chương trình đào tạo {du_lieu.ma_ctdt}")
+        # Ngành ET1 có 2 CTĐT theo khóa (K69 trở về trước / K70 trở đi): hệ thống tự chọn theo khóa đã nhập
+        ma_ctdt = sinh_vien_repo.chon_ctdt_theo_khoa(conn, du_lieu.ma_ctdt, du_lieu.khoa)
+        if ma_ctdt is None:
+            raise LoiDangKy(f"Không có chương trình đào tạo {du_lieu.ma_ctdt} cho khóa {du_lieu.khoa}")
         if tai_khoan_repo.tim_theo_email(conn, du_lieu.email):
             raise LoiDangKy("Email này đã có tài khoản")
 
@@ -41,7 +43,7 @@ def dang_ky(du_lieu):
         # Sinh viên đã có hồ sơ (ví dụ TEST01) nhưng chưa có tài khoản: chỉ gắn tài khoản.
         if sinh_vien_repo.lay_sinh_vien(conn, du_lieu.mssv) is None:
             sinh_vien_repo.tao_sinh_vien(conn, du_lieu.mssv, du_lieu.ho_dem, du_lieu.ten,
-                                         du_lieu.ma_ctdt, du_lieu.khoa)
+                                         ma_ctdt, du_lieu.khoa)
 
         ma = tai_khoan_repo.tao_tai_khoan(conn, du_lieu.ten_dang_nhap,
                                           bam_mat_khau(du_lieu.mat_khau), "user", du_lieu.mssv,

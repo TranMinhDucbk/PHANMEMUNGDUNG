@@ -83,7 +83,7 @@ def _chuan_bi(conn, mssv, v):
     dang_hoc = {lh["ma_hp"] for lh in lan_hoc if lh["diem"] is None}
     ket_qua = ket_qua_repo.lay_ket_qua(conn, mssv)
     thang_diem = ket_qua_repo.lay_thang_diem(conn, mssv)
-    tien_quyet = ctdt_repo.lay_tien_quyet(conn)
+    tien_quyet = ctdt_repo.lay_tien_quyet(conn, mssv)
     ky_bat_dau = v.ky_bat_dau or _ky_goi_y(lan_hoc, tt["khoa"], _ky_hien_tai(v.ky_hien_tai))
 
     def lap(kich_ban, tc_moi_ky, tc_ky_he, tc_theo_ky=None):

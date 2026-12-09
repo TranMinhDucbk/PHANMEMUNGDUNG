@@ -59,7 +59,7 @@ def kh(db, monkeypatch):
     g = KeHoachGia()
     monkeypatch.setattr(ke_hoach_service, "get_connection", lambda: nullcontext())
     monkeypatch.setattr(ctdt_repo, "lay_mon_theo_ctdt", lambda c, mssv: CTDT)
-    monkeypatch.setattr(ctdt_repo, "lay_tien_quyet", lambda c: [])
+    monkeypatch.setattr(ctdt_repo, "lay_tien_quyet", lambda c, mssv: [])
     monkeypatch.setattr(ket_qua_repo, "lay_ket_qua", lambda c, mssv: DA_HOC if mssv == "TEST01" else [])
     monkeypatch.setattr(ket_qua_repo, "lay_thang_diem", lambda c, mssv: THANG_DIEM)
     monkeypatch.setattr(ket_qua_repo, "lay_cac_lan_hoc", lambda c, mssv: [

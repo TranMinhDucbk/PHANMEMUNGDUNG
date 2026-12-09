@@ -39,7 +39,7 @@ def phan_tich(mssv, cpa_muc_tieu, diem_chu_toi_da, tc_toi_da=24, canh_cao=False)
     with get_connection() as conn:
         ket_qua, thang_diem, qc = _doc_du_lieu(conn, mssv)
         mon_ctdt = ctdt_repo.lay_mon_theo_ctdt(conn, mssv)
-        tien_quyet = ctdt_repo.lay_tien_quyet(conn)
+        tien_quyet = ctdt_repo.lay_tien_quyet(conn, mssv)
         dang_hoc = {lh["ma_hp"] for lh in ket_qua_repo.lay_cac_lan_hoc(conn, mssv) if lh["diem"] is None}
     ten = {m["ma_hp"]: m["ten_hp"] for m in mon_ctdt}
 

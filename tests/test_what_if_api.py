@@ -17,7 +17,7 @@ def wi(bang_diem, monkeypatch):
     monkeypatch.setattr(what_if_service, "get_connection", lambda: nullcontext())
     monkeypatch.setattr(ctdt_repo, "lay_quy_che", lambda c, mssv: {
         "tong_tc": 126, "nguong_pct": 5.0, "bang_xep_loai": XEP_LOAI})
-    monkeypatch.setattr(ctdt_repo, "lay_tien_quyet", lambda c: [])
+    monkeypatch.setattr(ctdt_repo, "lay_tien_quyet", lambda c, mssv: [])
     return bang_diem
 
 

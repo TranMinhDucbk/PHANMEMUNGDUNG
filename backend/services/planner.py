@@ -132,7 +132,7 @@ def lap_lo_trinh(ket_qua, thang_diem, mon_ctdt, tien_quyet, mo_dun, lua_chon,
     if ma_mo_dun in mo_dun:
         can_hoc |= set(mo_dun[ma_mo_dun])
     else:
-        cho_chon.append("Chưa chọn mô đun chuyên sâu (15 TC)")
+        cho_chon.append("Chưa chọn mô đun chuyên sâu")
     tot_nghiep = [ma for ma in TOT_NGHIEP[lua_chon.get("tot_nghiep") or "datn"] if ma in thong_tin]
     ghi_chu = ["4 học phần Giáo dục thể chất tự chọn chưa được xếp (tự đăng ký theo sở thích)"]
 

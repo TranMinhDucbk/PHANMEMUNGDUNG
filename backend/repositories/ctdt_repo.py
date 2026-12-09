@@ -70,7 +70,15 @@ def lay_quy_che(conn, mssv):
     }
 
 
-def lay_tien_quyet(conn):
-    """Mọi quan hệ tiên quyết / học trước / song hành (bảng tien_quyet)."""
-    rows = conn.execute("SELECT ma_hp, ma_hp_truoc, loai FROM tien_quyet").fetchall()
+def lay_tien_quyet(conn, mssv):
+    """Quan hệ tiên quyết / học trước / song hành của CTĐT sinh viên (migration 008: riêng từng CTĐT,
+    điều kiện của K70 không áp cho K69)."""
+    rows = conn.execute(
+        """
+        SELECT t.ma_hp, t.ma_hp_truoc, t.loai
+        FROM tien_quyet t JOIN sinh_vien sv ON sv.ma_ctdt = t.ma_ctdt
+        WHERE sv.mssv = %s
+        """,
+        (mssv,),
+    ).fetchall()
     return [{"ma_hp": r[0], "ma_hp_truoc": r[1], "loai": r[2]} for r in rows]

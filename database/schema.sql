@@ -39,7 +39,11 @@ CREATE TABLE chuong_trinh (
     ma_ctdt      VARCHAR(20)  PRIMARY KEY,
     ten_ctdt     VARCHAR(200) NOT NULL,
     ma_quy_che   VARCHAR(20)  NOT NULL REFERENCES quy_che(ma_quy_che),
-    tong_tc      SMALLINT     NOT NULL CHECK (tong_tc > 0)   -- tổng TC tính CPA
+    tong_tc      SMALLINT     NOT NULL CHECK (tong_tc > 0),  -- tổng TC tính CPA
+    -- Migration 008: một ngành có nhiều CTĐT theo khóa (ET1: đến K69, ET1-K70: từ K70). NULL = không giới hạn
+    ma_nganh     VARCHAR(20)  NOT NULL DEFAULT 'ET1',
+    khoa_tu      SMALLINT,
+    khoa_den     SMALLINT
 );
 
 CREATE TABLE nhom_hoc_phan (
@@ -99,11 +103,15 @@ CREATE TABLE mo_dun_hoc_phan (
 );
 
 -- Để trống, bổ sung sau
+-- Điều kiện RIÊNG từng CTĐT (migration 008): điều kiện của K70 không áp cho K69
 CREATE TABLE tien_quyet (
     ma_hp        VARCHAR(10) NOT NULL REFERENCES hoc_phan(ma_hp),
     ma_hp_truoc  VARCHAR(10) NOT NULL REFERENCES hoc_phan(ma_hp),
     loai         VARCHAR(12) NOT NULL CHECK (loai IN ('tien_quyet', 'hoc_truoc', 'song_hanh')),
-    PRIMARY KEY (ma_hp, ma_hp_truoc),
+    ma_ctdt      VARCHAR(20) NOT NULL,
+    CONSTRAINT tien_quyet_ctdt_pkey PRIMARY KEY (ma_ctdt, ma_hp, ma_hp_truoc),
+    CONSTRAINT tien_quyet_mon_fk       FOREIGN KEY (ma_ctdt, ma_hp)       REFERENCES ctdt_hoc_phan(ma_ctdt, ma_hp),
+    CONSTRAINT tien_quyet_mon_truoc_fk FOREIGN KEY (ma_ctdt, ma_hp_truoc) REFERENCES ctdt_hoc_phan(ma_ctdt, ma_hp),
     CHECK (ma_hp <> ma_hp_truoc)
 );
 

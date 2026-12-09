@@ -24,3 +24,21 @@ def tao_sinh_vien(conn, mssv, ho_dem, ten, ma_ctdt, khoa):
 def ctdt_ton_tai(conn, ma_ctdt):
     r = conn.execute("SELECT 1 FROM chuong_trinh WHERE ma_ctdt = %s", (ma_ctdt,)).fetchone()
     return r is not None
+
+
+def chon_ctdt_theo_khoa(conn, ma_ctdt, khoa):
+    """CTĐT cùng ngành với ma_ctdt, áp dụng cho khóa này (ET1 → K69 trở về trước dùng 'ET1', K70 trở đi
+    'ET1-K70'). Không có CTĐT nào → None."""
+    r = conn.execute(
+        """
+        SELECT c.ma_ctdt FROM chuong_trinh c
+        JOIN chuong_trinh goc ON goc.ma_nganh = c.ma_nganh
+        WHERE goc.ma_ctdt = %s
+          AND (c.khoa_tu IS NULL OR %s >= c.khoa_tu)
+          AND (c.khoa_den IS NULL OR %s <= c.khoa_den)
+        ORDER BY c.khoa_tu DESC NULLS LAST
+        LIMIT 1
+        """,
+        (ma_ctdt, khoa, khoa),
+    ).fetchone()
+    return r[0] if r else None
