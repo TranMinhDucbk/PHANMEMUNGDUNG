@@ -3,7 +3,7 @@ import secrets
 
 from backend.core import config
 from backend.core.database import get_connection
-from backend.core.gui_mail import gui_mail
+from backend.core.gui_mail import LoiGuiMail, gui_mail
 from backend.core.security import bam_mat_khau, kiem_tra_mat_khau
 from backend.repositories import ma_xac_thuc_repo, tai_khoan_repo
 
@@ -18,6 +18,10 @@ class EmailKhongHopLe(Exception):
 
 class GuiQuaNhanh(Exception):
     """Gửi mã liên tục, phải chờ."""
+
+
+class GuiMailThatBai(Exception):
+    """Nhà cung cấp mail lỗi (→ 503)."""
 
 
 class EmailDaCoTaiKhoan(Exception):
@@ -60,11 +64,17 @@ def gui_ma(email, muc_dich):
         ma = tao_ma_6_so()
         ma_xac_thuc_repo.tao_ma(conn, email, muc_dich, bam_mat_khau(ma), SO_PHUT_HIEU_LUC)
 
-    viec = "đăng ký tài khoản" if muc_dich == "dang_ky" else "đặt lại mật khẩu"
-    gui_mail(email, f"[KTPMUD] Mã xác thực {ma}",
-             f"Xin chào,\n\nMã xác thực để {viec} KTPMUD của bạn là: {ma}\n"
-             f"Mã có hiệu lực {SO_PHUT_HIEU_LUC} phút và chỉ dùng được một lần.\n\n"
-             f"Nếu bạn không yêu cầu, hãy bỏ qua email này.")
+        # Gửi mail TRONG transaction: gửi lỗi → exception → ROLLBACK mã vừa tạo,
+        # nên không bị chặn "chờ 60 giây" và bấm gửi lại được ngay.
+        viec = "đăng ký tài khoản" if muc_dich == "dang_ky" else "đặt lại mật khẩu"
+        try:
+            gui_mail(email, f"[KTPMUD] Mã xác thực {ma}",
+                     f"Xin chào,\n\nMã xác thực để {viec} KTPMUD của bạn là: {ma}\n"
+                     f"Mã có hiệu lực {SO_PHUT_HIEU_LUC} phút và chỉ dùng được một lần.\n\n"
+                     f"Nếu bạn không yêu cầu, hãy bỏ qua email này.")
+        except LoiGuiMail as loi:
+            print(f"[gui_mail] {loi}", flush=True)          # lý do chi tiết chỉ nằm trong Logs
+            raise GuiMailThatBai("Chưa gửi được mail. Vui lòng thử lại sau ít phút")
     return {"thong_bao": thong_bao}
 
 

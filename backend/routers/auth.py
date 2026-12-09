@@ -51,6 +51,8 @@ def gui_ma(du_lieu: GuiMaVao):
         raise HTTPException(status.HTTP_409_CONFLICT, str(loi))
     except xac_thuc_service.GuiQuaNhanh as loi:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, str(loi))
+    except xac_thuc_service.GuiMailThatBai as loi:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(loi))
 
 
 @router.post("/dat-lai-mat-khau")
