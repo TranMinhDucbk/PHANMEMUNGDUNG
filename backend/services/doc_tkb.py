@@ -13,7 +13,7 @@ import unicodedata
 
 COT_CAN = ["Mã_lớp", "Mã_lớp_kèm", "Mã_HP", "Loại_lớp", "Thứ", "Thời_gian", "Tuần", "Trạng_thái", "Mã_QL"]
 COT_THEM = ["Kỳ", "Tên_HP", "Phòng", "Ghi_chú", "Cần_TN", "SLĐK", "SL_Max"]
-MA_QL_NHAN = "CT CHUẨN"          # chỉ lấy lớp chương trình chuẩn (bỏ ELITECH, VLVH, ...)
+MA_QL_NHAN = "CT CHUẨN"          # chỉ lấy lớp chương trình chuẩn (bỏ ELITECH, VLVH, ...); so sánh không phân biệt hoa thường
 TAT_CA_TUAN = frozenset(range(1, 53))
 
 
@@ -131,7 +131,7 @@ def doc_tkb(noi_dung, ten_file, ma_hp_ctdt):
         if "huy" in unicodedata.normalize("NFD", lay(d, "Trạng_thái").lower()).encode("ascii", "ignore").decode():
             bo_qua["huy"] += 1
             continue
-        if lay(d, "Mã_QL") != MA_QL_NHAN:
+        if lay(d, "Mã_QL").upper() != MA_QL_NHAN:   # file 20262 ghi "CT Chuẩn", file 20252 ghi "CT CHUẨN"
             bo_qua["khac_chuong_trinh"] += 1
             continue
         ma_hp = lay(d, "Mã_HP")
