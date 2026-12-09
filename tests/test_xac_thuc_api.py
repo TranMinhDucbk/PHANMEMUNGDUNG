@@ -128,7 +128,7 @@ def test_muc_dich_la_422(hop_thu):
 
 def test_gui_mail_loi_503(hop_thu, monkeypatch):
     def loi(den, tieu_de, noi_dung):
-        raise xac_thuc_service.LoiGuiMail("Brevo từ chối (401)")
+        raise xac_thuc_service.LoiGuiMail("Mailjet từ chối (401)")
     monkeypatch.setattr(xac_thuc_service, "gui_mail", loi)
     r = gui()
     assert r.status_code == 503 and "Chưa gửi được mail" in r.json()["detail"]

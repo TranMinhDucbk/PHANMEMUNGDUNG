@@ -1,4 +1,5 @@
 """Test gửi mail: console in ra màn hình; smtp/api không gửi thật (thay hàm gửi / urlopen bằng hàm giả)."""
+import base64
 import io
 import json
 import urllib.error
@@ -23,23 +24,26 @@ def test_che_do_smtp_goi_ham_gui_that(monkeypatch):
     assert goi == [("a@sis.hust.edu.vn", "T", "N")]
 
 
-def test_che_do_api_goi_brevo(monkeypatch):
+def test_che_do_api_goi_mailjet(monkeypatch):
     goi = []
     monkeypatch.setattr(config, "EMAIL_CHE_DO", "api")
-    monkeypatch.setattr(gui_mail, "_gui_brevo", lambda *a: goi.append(a))
+    monkeypatch.setattr(gui_mail, "_gui_mailjet", lambda *a: goi.append(a))
     gui_mail.gui_mail("a@sis.hust.edu.vn", "T", "N")
     assert goi == [("a@sis.hust.edu.vn", "T", "N")]
 
 
 class PhanHoiGia:
-    status = 201
+    def __init__(self, body=b'{"Messages":[{"Status":"success"}]}'):
+        self.body = body
+    def read(self): return self.body
     def __enter__(self): return self
     def __exit__(self, *a): return False
 
 
 @pytest.fixture
-def brevo(monkeypatch):
-    monkeypatch.setattr(config, "BREVO_API_KEY", "xkeysib-thu")
+def mailjet(monkeypatch):
+    monkeypatch.setattr(config, "MAILJET_API_KEY", "khoa")
+    monkeypatch.setattr(config, "MAILJET_SECRET_KEY", "bimat")
     monkeypatch.setattr(config, "EMAIL_GUI_TU", "ktpmud.gui@gmail.com")
     monkeypatch.setattr(config, "EMAIL_TEN_GUI", "KTPMUD")
     da_gui = []
@@ -50,37 +54,44 @@ def brevo(monkeypatch):
     return da_gui
 
 
-def test_brevo_goi_dung_api(brevo):
-    gui_mail._gui_brevo("a@sis.hust.edu.vn", "[KTPMUD] Mã xác thực 012345", "Dòng 1\nMã: 012345 <b>")
-    yc = brevo[0]
-    assert yc.full_url == "https://api.brevo.com/v3/smtp/email" and yc.get_method() == "POST"
-    assert yc.get_header("Api-key") == "xkeysib-thu"
-    body = json.loads(yc.data)
-    assert body["sender"] == {"name": "KTPMUD", "email": "ktpmud.gui@gmail.com"}
-    assert body["to"] == [{"email": "a@sis.hust.edu.vn"}] and body["subject"].endswith("012345")
-    assert body["textContent"] == "Dòng 1\nMã: 012345 <b>"
-    assert body["htmlContent"] == "<p>Dòng 1<br>Mã: 012345 &lt;b&gt;</p>"
+def test_mailjet_goi_dung_api(mailjet):
+    gui_mail._gui_mailjet("a@sis.hust.edu.vn", "[KTPMUD] Mã xác thực 012345", "Dòng 1\nMã: 012345 <b>")
+    yc = mailjet[0]
+    assert yc.full_url == "https://api.mailjet.com/v3.1/send" and yc.get_method() == "POST"
+    assert yc.get_header("Authorization") == "Basic " + base64.b64encode(b"khoa:bimat").decode()
+    m = json.loads(yc.data)["Messages"][0]
+    assert m["From"] == {"Email": "ktpmud.gui@gmail.com", "Name": "KTPMUD"}
+    assert m["To"] == [{"Email": "a@sis.hust.edu.vn"}] and m["Subject"].endswith("012345")
+    assert m["TextPart"] == "Dòng 1\nMã: 012345 <b>"
+    assert m["HTMLPart"] == "<p>Dòng 1<br>Mã: 012345 &lt;b&gt;</p>"
 
 
-def test_brevo_thieu_cau_hinh(brevo, monkeypatch):
-    monkeypatch.setattr(config, "BREVO_API_KEY", "")
+def test_mailjet_thieu_cau_hinh(mailjet, monkeypatch):
+    monkeypatch.setattr(config, "MAILJET_SECRET_KEY", "")
     with pytest.raises(gui_mail.LoiGuiMail, match="Thiếu"):
-        gui_mail._gui_brevo("a@sis.hust.edu.vn", "T", "N")
-    assert brevo == []
+        gui_mail._gui_mailjet("a@sis.hust.edu.vn", "T", "N")
+    assert mailjet == []
 
 
-def test_brevo_tu_choi(brevo, monkeypatch):
+def test_mailjet_tu_choi(mailjet, monkeypatch):
     def tu_choi(yeu_cau, timeout):
         raise urllib.error.HTTPError(yeu_cau.full_url, 401, "Unauthorized", {},
-                                     io.BytesIO(b'{"message":"Key not found"}'))
+                                     io.BytesIO(b'{"ErrorMessage":"API key authentication failure"}'))
     monkeypatch.setattr(gui_mail.urllib.request, "urlopen", tu_choi)
-    with pytest.raises(gui_mail.LoiGuiMail, match="401.*Key not found"):
-        gui_mail._gui_brevo("a@sis.hust.edu.vn", "T", "N")
+    with pytest.raises(gui_mail.LoiGuiMail, match="401.*authentication"):
+        gui_mail._gui_mailjet("a@sis.hust.edu.vn", "T", "N")
 
 
-def test_brevo_mat_mang(brevo, monkeypatch):
+def test_mailjet_status_loi(mailjet, monkeypatch):
+    monkeypatch.setattr(gui_mail.urllib.request, "urlopen",
+                        lambda yc, timeout: PhanHoiGia(b'{"Messages":[{"Status":"error"}]}'))
+    with pytest.raises(gui_mail.LoiGuiMail, match="không gửi"):
+        gui_mail._gui_mailjet("a@sis.hust.edu.vn", "T", "N")
+
+
+def test_mailjet_mat_mang(mailjet, monkeypatch):
     def mat_mang(yeu_cau, timeout):
         raise urllib.error.URLError("timed out")
     monkeypatch.setattr(gui_mail.urllib.request, "urlopen", mat_mang)
     with pytest.raises(gui_mail.LoiGuiMail, match="Không kết nối"):
-        gui_mail._gui_brevo("a@sis.hust.edu.vn", "T", "N")
+        gui_mail._gui_mailjet("a@sis.hust.edu.vn", "T", "N")
