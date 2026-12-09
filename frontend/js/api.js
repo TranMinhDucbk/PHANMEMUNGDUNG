@@ -92,6 +92,15 @@ function dangXuat() {
 }
 
 /* Đếm ngược trên nút "Gửi lại mã": khóa nút trong `giay` giây (backend cũng chặn 60 giây, mã 429). */
+/** Ghi hạn của mã xác thực cạnh ô nhập mã (backend: mã sống 10 phút, gửi lại sau 60 giây). */
+function ghiHanMa(phut = 10) {
+  const o = document.getElementById("han-ma");
+  if (!o) return;
+  const het = new Date(Date.now() + phut * 60000);
+  const gio = het.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  o.textContent = `Mã có hiệu lực ${phut} phút (đến ${gio}). Sau 60 giây mới bấm "Gửi lại mã" được.`;
+}
+
 function demNguoc(nut, giay, chuGoc) {
   nut.disabled = true;
   const dongHo = setInterval(() => {

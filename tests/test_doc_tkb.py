@@ -103,6 +103,24 @@ def test_doc_file(tao, ten):
                                      "tuan": doc_tuan("25-32,34-42"), "phong": "D9-105"}
 
 
+def test_ma_ql_khong_phan_biet_hoa_thuong():
+    """File kỳ 20262 (cập nhật 04/12/2026) ghi Mã_QL = "CT Chuẩn", dòng tên cột ở dòng 5, có thêm cột lạ."""
+    wb = Workbook()
+    ws = wb.active
+    ws.append(["THỜI KHÓA BIỂU DỰ KIẾN KỲ 20262"])
+    ws.append(["Thông tin kỳ 20262"])
+    ws.append([])
+    ws.append([])
+    ws.append(COT + ["Tuần QS", "Khóa"])
+    ws.append(dong("500", "500", "MI1111", "2", "0645-0910", ql="CT Chuẩn") + ["39,40", "K71"])
+    ws.append(dong("501", "501", "MI1111", "3", "0645-0910", ql="Elitech") + ["", "K70"])
+    b = io.BytesIO()
+    wb.save(b)
+    r = doc_tkb(b.getvalue(), "TKB_ky_20262.xlsx", CTDT)
+    assert r["so_lop"] == 1 and r["bo_qua"]["khac_chuong_trinh"] == 1
+    assert [l["ma_lop"] for l in r["mon"]["MI1111"]["lop"]] == ["500"]
+
+
 def test_thieu_cot():
     with pytest.raises(LoiDocTkb, match="thiếu cột: Thời_gian"):
         doc_tkb(tao_xlsx([], [c for c in COT if c != "Thời_gian"]), "a.xlsx", CTDT)

@@ -20,6 +20,7 @@ function sangBuoc2(email) {
   formDangKy.hidden = false;
   document.getElementById("ma").focus();
   demNguoc(nutGuiLai, 60, "Gửi lại mã");
+  ghiHanMa();
 }
 
 // ---- Bước 1 ----
@@ -52,6 +53,7 @@ nutGuiLai.addEventListener("click", async () => {
     await guiMa(emailDaGui);
     hienThongBao(thongBao2, "Đã gửi mã mới. Mã cũ không còn dùng được.", "ok");
     demNguoc(nutGuiLai, 60, "Gửi lại mã");
+    ghiHanMa();
   } catch (loi) {
     hienThongBao(thongBao2, loi.message);
   }
