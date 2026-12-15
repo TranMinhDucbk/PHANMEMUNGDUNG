@@ -1,0 +1,1102 @@
+{
+  "nguon": "khao_sat_hieu_chinh",
+  "ghi_chu": "Tham số lấy từ khảo sát Google Forms (37 người ET1/ET khác, ẩn danh). Phần không có trong khảo sát giữ như tham_so_gia_dinh.json. Mọi dữ liệu sinh ra là GIẢ LẬP.",
+  "hat_giong": 42,
+  "ma_ctdt": "ET1",
+  "ky_hien_tai": "20261",
+  "so_sinh_vien_theo_khoa": {
+    "66": 150,
+    "67": 150,
+    "68": 150,
+    "69": 150
+  },
+  "trung_binh_goc": 7.83,
+  "do_lech_nang_luc_chung": 0.4,
+  "do_lech_nang_luc_khoi": 0.6,
+  "do_lech_nhieu": 0.6,
+  "_do_kho_khoi": "Thang 1 (rất dễ) – 5 (rất khó), giống câu B1 của khảo sát. Điểm bị trừ = (độ khó − 3) × he_so_do_kho",
+  "he_so_do_kho": 0.53,
+  "do_kho_khoi": {
+    "TOAN": 3.24,
+    "VAT_LY": 3.65,
+    "LAP_TRINH": 3.24,
+    "MACH_DIEN_TU": 3.73,
+    "TIN_HIEU": 3.26,
+    "TRUONG_SONG": 3.97,
+    "MAY_TINH": 3.9,
+    "CHINH_TRI": 2.83,
+    "KY_NANG": 2.05,
+    "THUC_HANH": 2.91
+  },
+  "_do_kho_mon": "Chênh lệch độ khó của một môn so với khối của nó (cùng thang 1–5), giống câu D1–D2",
+  "do_kho_mon": {
+    "MI1131": 0.82,
+    "MI1141": 0.94,
+    "MI2010": -0.3,
+    "PH1122": 0.77,
+    "IT1110": -0.39,
+    "ET2050": 1.06,
+    "ET3230": -1.58,
+    "ET2080": -0.4,
+    "ET4020": 0.09,
+    "ET2072": -0.3,
+    "ET3210": -0.99,
+    "ET2000": -0.3,
+    "ET2021": -0.3,
+    "MI1111": 0.02,
+    "MI1121": 1.32,
+    "MI2020": 0.37,
+    "MI2036": -0.36,
+    "PH1111": -0.91,
+    "ET2031": -0.05,
+    "ET2100": -0.8,
+    "ET2040": -0.8,
+    "ET3220": -0.79,
+    "ET3231": -0.46,
+    "ET2060": 0.28,
+    "ET3250": 0.28,
+    "ET3280": -0.56,
+    "ET3300": -0.18
+  },
+  "_tuong_quan": "Tương quan năng lực giữa các khối (giống câu C1). Cặp không ghi = tuong_quan_mac_dinh",
+  "tuong_quan_mac_dinh": 0.61,
+  "tuong_quan": [
+    [
+      "TOAN",
+      "VAT_LY",
+      0.65
+    ],
+    [
+      "TOAN",
+      "LAP_TRINH",
+      0.57
+    ],
+    [
+      "TOAN",
+      "MACH_DIEN_TU",
+      0.51
+    ],
+    [
+      "TOAN",
+      "TIN_HIEU",
+      0.53
+    ],
+    [
+      "TOAN",
+      "TRUONG_SONG",
+      0.35
+    ],
+    [
+      "TOAN",
+      "MAY_TINH",
+      0.42
+    ],
+    [
+      "TOAN",
+      "CHINH_TRI",
+      0.38
+    ],
+    [
+      "TOAN",
+      "KY_NANG",
+      0.43
+    ],
+    [
+      "TOAN",
+      "THUC_HANH",
+      0.4
+    ],
+    [
+      "VAT_LY",
+      "LAP_TRINH",
+      0.51
+    ],
+    [
+      "VAT_LY",
+      "MACH_DIEN_TU",
+      0.61
+    ],
+    [
+      "VAT_LY",
+      "TIN_HIEU",
+      0.65
+    ],
+    [
+      "VAT_LY",
+      "TRUONG_SONG",
+      0.37
+    ],
+    [
+      "VAT_LY",
+      "MAY_TINH",
+      0.6
+    ],
+    [
+      "VAT_LY",
+      "CHINH_TRI",
+      0.54
+    ],
+    [
+      "VAT_LY",
+      "KY_NANG",
+      0.63
+    ],
+    [
+      "VAT_LY",
+      "THUC_HANH",
+      0.37
+    ],
+    [
+      "LAP_TRINH",
+      "MACH_DIEN_TU",
+      0.61
+    ],
+    [
+      "LAP_TRINH",
+      "TIN_HIEU",
+      0.59
+    ],
+    [
+      "LAP_TRINH",
+      "TRUONG_SONG",
+      0.47
+    ],
+    [
+      "LAP_TRINH",
+      "MAY_TINH",
+      0.51
+    ],
+    [
+      "LAP_TRINH",
+      "CHINH_TRI",
+      0.63
+    ],
+    [
+      "LAP_TRINH",
+      "KY_NANG",
+      0.72
+    ],
+    [
+      "LAP_TRINH",
+      "THUC_HANH",
+      0.7
+    ],
+    [
+      "MACH_DIEN_TU",
+      "TIN_HIEU",
+      0.79
+    ],
+    [
+      "MACH_DIEN_TU",
+      "TRUONG_SONG",
+      0.49
+    ],
+    [
+      "MACH_DIEN_TU",
+      "MAY_TINH",
+      0.72
+    ],
+    [
+      "MACH_DIEN_TU",
+      "CHINH_TRI",
+      0.61
+    ],
+    [
+      "MACH_DIEN_TU",
+      "KY_NANG",
+      0.7
+    ],
+    [
+      "MACH_DIEN_TU",
+      "THUC_HANH",
+      0.66
+    ],
+    [
+      "TIN_HIEU",
+      "TRUONG_SONG",
+      0.58
+    ],
+    [
+      "TIN_HIEU",
+      "MAY_TINH",
+      0.8
+    ],
+    [
+      "TIN_HIEU",
+      "CHINH_TRI",
+      0.75
+    ],
+    [
+      "TIN_HIEU",
+      "KY_NANG",
+      0.71
+    ],
+    [
+      "TIN_HIEU",
+      "THUC_HANH",
+      0.59
+    ],
+    [
+      "TRUONG_SONG",
+      "MAY_TINH",
+      0.64
+    ],
+    [
+      "TRUONG_SONG",
+      "CHINH_TRI",
+      0.65
+    ],
+    [
+      "TRUONG_SONG",
+      "KY_NANG",
+      0.56
+    ],
+    [
+      "TRUONG_SONG",
+      "THUC_HANH",
+      0.63
+    ],
+    [
+      "MAY_TINH",
+      "CHINH_TRI",
+      0.72
+    ],
+    [
+      "MAY_TINH",
+      "KY_NANG",
+      0.7
+    ],
+    [
+      "MAY_TINH",
+      "THUC_HANH",
+      0.5
+    ],
+    [
+      "CHINH_TRI",
+      "KY_NANG",
+      0.87
+    ],
+    [
+      "CHINH_TRI",
+      "THUC_HANH",
+      0.61
+    ],
+    [
+      "KY_NANG",
+      "THUC_HANH",
+      0.8
+    ]
+  ],
+  "_mon_truoc": "Điểm cộng thêm = he_so_mon_truoc × (TB điểm các môn học trước của môn này − trung_binh_goc), theo bảng tien_quyet (giống câu F3)",
+  "he_so_mon_truoc": 0.33,
+  "_hoc_lai": "Bị F thì học lại (giống câu F1); D/D+ có thể học cải thiện (câu F2). Lần học lại được cộng thêm điểm",
+  "ti_le_hoc_lai_khi_f": 0.9,
+  "ti_le_cai_thien_khi_d": 0.12,
+  "diem_cong_khi_hoc_lai": 1.0,
+  "ti_le_hoc_lai_ky_he": 0.4,
+  "so_lan_hoc_toi_da": 3,
+  "ti_le_do_an_nghien_cuu": 0.15,
+  "ky_mon_bo_tro_khong_co_ky": 6,
+  "khao_sat": {
+    "_ghi_chu": "Thống kê khảo sát + MỤC TIÊU hiệu chỉnh (bước sau: chỉnh trung_binh_goc, he_so_do_kho, độ lệch để dữ liệu giả lập khớp các số này). Mẫu tự nguyện → có thể lệch về phía sinh viên khá.",
+    "so_nguoi": 37,
+    "phan_bo_cpa": {
+      "Dưới 2.0": 1,
+      "Trung bình": 1,
+      "Khá": 12,
+      "Giỏi": 15,
+      "Xuất sắc": 7
+    },
+    "so_mon_f": {
+      "tb": 0.77,
+      "n": 32,
+      "ti_le_co": 34.4
+    },
+    "so_mon_cai_thien": {
+      "tb": 0.95,
+      "n": 30,
+      "ti_le_co": 56.7
+    },
+    "f3": {
+      "tb": 3.28,
+      "n": 32
+    },
+    "diem_lan_dau": {
+      "MI1111": {
+        "n": 25,
+        "diem_tb": 7.48,
+        "he4_tb": 3.04,
+        "ti_le_f": 4.0,
+        "phan_bo": {
+          "A+ / A": 4,
+          "B+": 4,
+          "B": 12,
+          "C+": 4,
+          "C": 0,
+          "D+ / D": 0,
+          "F": 1
+        }
+      },
+      "MI1141": {
+        "n": 23,
+        "diem_tb": 7.19,
+        "he4_tb": 2.83,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 0,
+          "B+": 4,
+          "B": 11,
+          "C+": 4,
+          "C": 4,
+          "D+ / D": 0,
+          "F": 0
+        }
+      },
+      "MI1121": {
+        "n": 25,
+        "diem_tb": 6.99,
+        "he4_tb": 2.72,
+        "ti_le_f": 4.0,
+        "phan_bo": {
+          "A+ / A": 3,
+          "B+": 4,
+          "B": 6,
+          "C+": 7,
+          "C": 2,
+          "D+ / D": 2,
+          "F": 1
+        }
+      },
+      "MI1131": {
+        "n": 23,
+        "diem_tb": 7.23,
+        "he4_tb": 2.88,
+        "ti_le_f": 4.3,
+        "phan_bo": {
+          "A+ / A": 3,
+          "B+": 4,
+          "B": 8,
+          "C+": 6,
+          "C": 0,
+          "D+ / D": 1,
+          "F": 1
+        }
+      },
+      "MI2020": {
+        "n": 24,
+        "diem_tb": 7.45,
+        "he4_tb": 3.0,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 5,
+          "B+": 3,
+          "B": 10,
+          "C+": 2,
+          "C": 2,
+          "D+ / D": 2,
+          "F": 0
+        }
+      },
+      "PH1111": {
+        "n": 25,
+        "diem_tb": 7.93,
+        "he4_tb": 3.31,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 9,
+          "B+": 3,
+          "B": 10,
+          "C+": 2,
+          "C": 0,
+          "D+ / D": 1,
+          "F": 0
+        }
+      },
+      "PH1122": {
+        "n": 23,
+        "diem_tb": 6.98,
+        "he4_tb": 2.7,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 3,
+          "B+": 2,
+          "B": 9,
+          "C+": 2,
+          "C": 3,
+          "D+ / D": 4,
+          "F": 0
+        }
+      },
+      "IT1110": {
+        "n": 25,
+        "diem_tb": 7.88,
+        "he4_tb": 3.28,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 6,
+          "B+": 6,
+          "B": 9,
+          "C+": 4,
+          "C": 0,
+          "D+ / D": 0,
+          "F": 0
+        }
+      },
+      "ET2031": {
+        "n": 24,
+        "diem_tb": 7.71,
+        "he4_tb": 3.17,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 5,
+          "B+": 5,
+          "B": 8,
+          "C+": 5,
+          "C": 1,
+          "D+ / D": 0,
+          "F": 0
+        }
+      },
+      "ET2100": {
+        "n": 22,
+        "diem_tb": 7.97,
+        "he4_tb": 3.34,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 6,
+          "B+": 6,
+          "B": 7,
+          "C+": 3,
+          "C": 0,
+          "D+ / D": 0,
+          "F": 0
+        }
+      },
+      "ET2040": {
+        "n": 23,
+        "diem_tb": 7.82,
+        "he4_tb": 3.24,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 4,
+          "B+": 8,
+          "B": 8,
+          "C+": 1,
+          "C": 2,
+          "D+ / D": 0,
+          "F": 0
+        }
+      },
+      "ET2050": {
+        "n": 23,
+        "diem_tb": 6.97,
+        "he4_tb": 2.72,
+        "ti_le_f": 4.3,
+        "phan_bo": {
+          "A+ / A": 3,
+          "B+": 6,
+          "B": 5,
+          "C+": 3,
+          "C": 1,
+          "D+ / D": 4,
+          "F": 1
+        }
+      },
+      "ET3220": {
+        "n": 15,
+        "diem_tb": 7.91,
+        "he4_tb": 3.3,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 3,
+          "B+": 4,
+          "B": 7,
+          "C+": 1,
+          "C": 0,
+          "D+ / D": 0,
+          "F": 0
+        }
+      },
+      "ET3230": {
+        "n": 15,
+        "diem_tb": 8.12,
+        "he4_tb": 3.43,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 5,
+          "B+": 3,
+          "B": 7,
+          "C+": 0,
+          "C": 0,
+          "D+ / D": 0,
+          "F": 0
+        }
+      },
+      "ET2060": {
+        "n": 23,
+        "diem_tb": 7.32,
+        "he4_tb": 2.93,
+        "ti_le_f": 4.3,
+        "phan_bo": {
+          "A+ / A": 6,
+          "B+": 1,
+          "B": 7,
+          "C+": 6,
+          "C": 2,
+          "D+ / D": 0,
+          "F": 1
+        }
+      },
+      "ET4020": {
+        "n": 13,
+        "diem_tb": 7.8,
+        "he4_tb": 3.23,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 2,
+          "B+": 3,
+          "B": 7,
+          "C+": 1,
+          "C": 0,
+          "D+ / D": 0,
+          "F": 0
+        }
+      },
+      "ET3250": {
+        "n": 13,
+        "diem_tb": 7.92,
+        "he4_tb": 3.31,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 3,
+          "B+": 2,
+          "B": 8,
+          "C+": 0,
+          "C": 0,
+          "D+ / D": 0,
+          "F": 0
+        }
+      },
+      "ET3210": {
+        "n": 19,
+        "diem_tb": 7.45,
+        "he4_tb": 3.0,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 1,
+          "B+": 4,
+          "B": 9,
+          "C+": 4,
+          "C": 1,
+          "D+ / D": 0,
+          "F": 0
+        }
+      },
+      "ET3280": {
+        "n": 14,
+        "diem_tb": 7.7,
+        "he4_tb": 3.16,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 4,
+          "B+": 2,
+          "B": 5,
+          "C+": 2,
+          "C": 0,
+          "D+ / D": 1,
+          "F": 0
+        }
+      },
+      "ET3300": {
+        "n": 13,
+        "diem_tb": 7.75,
+        "he4_tb": 3.19,
+        "ti_le_f": 0.0,
+        "phan_bo": {
+          "A+ / A": 3,
+          "B+": 2,
+          "B": 6,
+          "C+": 1,
+          "C": 1,
+          "D+ / D": 0,
+          "F": 0
+        }
+      }
+    },
+    "do_kho_khoi_n": {
+      "TOAN": 37,
+      "VAT_LY": 37,
+      "LAP_TRINH": 37,
+      "MACH_DIEN_TU": 37,
+      "TIN_HIEU": 34,
+      "TRUONG_SONG": 33,
+      "MAY_TINH": 30,
+      "CHINH_TRI": 35,
+      "KY_NANG": 37,
+      "THUC_HANH": 33
+    },
+    "do_kho_mon_khao_sat": {
+      "MI1111": {
+        "tb": 3.03,
+        "n": 33
+      },
+      "MI1141": {
+        "tb": 3.34,
+        "n": 32
+      },
+      "MI1121": {
+        "tb": 3.44,
+        "n": 32
+      },
+      "MI1131": {
+        "tb": 3.16,
+        "n": 32
+      },
+      "MI2020": {
+        "tb": 2.88,
+        "n": 32
+      },
+      "PH1111": {
+        "tb": 2.91,
+        "n": 32
+      },
+      "PH1122": {
+        "tb": 3.78,
+        "n": 32
+      },
+      "IT1110": {
+        "tb": 2.72,
+        "n": 32
+      },
+      "ET2031": {
+        "tb": 3.06,
+        "n": 33
+      },
+      "ET2100": {
+        "tb": 3.03,
+        "n": 32
+      },
+      "ET2040": {
+        "tb": 2.94,
+        "n": 33
+      },
+      "ET2050": {
+        "tb": 3.94,
+        "n": 32
+      },
+      "ET3220": {
+        "tb": 3.4,
+        "n": 30
+      },
+      "ET3230": {
+        "tb": 3.27,
+        "n": 30
+      },
+      "ET2060": {
+        "tb": 3.16,
+        "n": 32
+      },
+      "ET4020": {
+        "tb": 3.35,
+        "n": 26
+      },
+      "ET3250": {
+        "tb": 3.54,
+        "n": 28
+      },
+      "ET3210": {
+        "tb": 3.9,
+        "n": 30
+      },
+      "ET3280": {
+        "tb": 3.41,
+        "n": 27
+      },
+      "ET3300": {
+        "tb": 3.72,
+        "n": 25
+      }
+    },
+    "tuong_quan_khao_sat": [
+      {
+        "a": "TOAN",
+        "b": "VAT_LY",
+        "r": 0.65,
+        "n": 37
+      },
+      {
+        "a": "TOAN",
+        "b": "LAP_TRINH",
+        "r": 0.57,
+        "n": 37
+      },
+      {
+        "a": "TOAN",
+        "b": "MACH_DIEN_TU",
+        "r": 0.51,
+        "n": 37
+      },
+      {
+        "a": "TOAN",
+        "b": "TIN_HIEU",
+        "r": 0.53,
+        "n": 36
+      },
+      {
+        "a": "TOAN",
+        "b": "TRUONG_SONG",
+        "r": 0.35,
+        "n": 33
+      },
+      {
+        "a": "TOAN",
+        "b": "MAY_TINH",
+        "r": 0.42,
+        "n": 31
+      },
+      {
+        "a": "TOAN",
+        "b": "CHINH_TRI",
+        "r": 0.38,
+        "n": 36
+      },
+      {
+        "a": "TOAN",
+        "b": "KY_NANG",
+        "r": 0.43,
+        "n": 35
+      },
+      {
+        "a": "TOAN",
+        "b": "THUC_HANH",
+        "r": 0.4,
+        "n": 34
+      },
+      {
+        "a": "VAT_LY",
+        "b": "LAP_TRINH",
+        "r": 0.51,
+        "n": 37
+      },
+      {
+        "a": "VAT_LY",
+        "b": "MACH_DIEN_TU",
+        "r": 0.61,
+        "n": 37
+      },
+      {
+        "a": "VAT_LY",
+        "b": "TIN_HIEU",
+        "r": 0.65,
+        "n": 36
+      },
+      {
+        "a": "VAT_LY",
+        "b": "TRUONG_SONG",
+        "r": 0.37,
+        "n": 33
+      },
+      {
+        "a": "VAT_LY",
+        "b": "MAY_TINH",
+        "r": 0.6,
+        "n": 31
+      },
+      {
+        "a": "VAT_LY",
+        "b": "CHINH_TRI",
+        "r": 0.54,
+        "n": 36
+      },
+      {
+        "a": "VAT_LY",
+        "b": "KY_NANG",
+        "r": 0.63,
+        "n": 35
+      },
+      {
+        "a": "VAT_LY",
+        "b": "THUC_HANH",
+        "r": 0.37,
+        "n": 34
+      },
+      {
+        "a": "LAP_TRINH",
+        "b": "MACH_DIEN_TU",
+        "r": 0.61,
+        "n": 37
+      },
+      {
+        "a": "LAP_TRINH",
+        "b": "TIN_HIEU",
+        "r": 0.59,
+        "n": 36
+      },
+      {
+        "a": "LAP_TRINH",
+        "b": "TRUONG_SONG",
+        "r": 0.47,
+        "n": 33
+      },
+      {
+        "a": "LAP_TRINH",
+        "b": "MAY_TINH",
+        "r": 0.51,
+        "n": 31
+      },
+      {
+        "a": "LAP_TRINH",
+        "b": "CHINH_TRI",
+        "r": 0.63,
+        "n": 36
+      },
+      {
+        "a": "LAP_TRINH",
+        "b": "KY_NANG",
+        "r": 0.72,
+        "n": 35
+      },
+      {
+        "a": "LAP_TRINH",
+        "b": "THUC_HANH",
+        "r": 0.7,
+        "n": 34
+      },
+      {
+        "a": "MACH_DIEN_TU",
+        "b": "TIN_HIEU",
+        "r": 0.79,
+        "n": 36
+      },
+      {
+        "a": "MACH_DIEN_TU",
+        "b": "TRUONG_SONG",
+        "r": 0.49,
+        "n": 33
+      },
+      {
+        "a": "MACH_DIEN_TU",
+        "b": "MAY_TINH",
+        "r": 0.72,
+        "n": 31
+      },
+      {
+        "a": "MACH_DIEN_TU",
+        "b": "CHINH_TRI",
+        "r": 0.61,
+        "n": 36
+      },
+      {
+        "a": "MACH_DIEN_TU",
+        "b": "KY_NANG",
+        "r": 0.7,
+        "n": 35
+      },
+      {
+        "a": "MACH_DIEN_TU",
+        "b": "THUC_HANH",
+        "r": 0.66,
+        "n": 34
+      },
+      {
+        "a": "TIN_HIEU",
+        "b": "TRUONG_SONG",
+        "r": 0.58,
+        "n": 33
+      },
+      {
+        "a": "TIN_HIEU",
+        "b": "MAY_TINH",
+        "r": 0.8,
+        "n": 31
+      },
+      {
+        "a": "TIN_HIEU",
+        "b": "CHINH_TRI",
+        "r": 0.75,
+        "n": 35
+      },
+      {
+        "a": "TIN_HIEU",
+        "b": "KY_NANG",
+        "r": 0.71,
+        "n": 34
+      },
+      {
+        "a": "TIN_HIEU",
+        "b": "THUC_HANH",
+        "r": 0.59,
+        "n": 34
+      },
+      {
+        "a": "TRUONG_SONG",
+        "b": "MAY_TINH",
+        "r": 0.64,
+        "n": 29
+      },
+      {
+        "a": "TRUONG_SONG",
+        "b": "CHINH_TRI",
+        "r": 0.65,
+        "n": 32
+      },
+      {
+        "a": "TRUONG_SONG",
+        "b": "KY_NANG",
+        "r": 0.56,
+        "n": 32
+      },
+      {
+        "a": "TRUONG_SONG",
+        "b": "THUC_HANH",
+        "r": 0.63,
+        "n": 32
+      },
+      {
+        "a": "MAY_TINH",
+        "b": "CHINH_TRI",
+        "r": 0.72,
+        "n": 30
+      },
+      {
+        "a": "MAY_TINH",
+        "b": "KY_NANG",
+        "r": 0.7,
+        "n": 29
+      },
+      {
+        "a": "MAY_TINH",
+        "b": "THUC_HANH",
+        "r": 0.5,
+        "n": 30
+      },
+      {
+        "a": "CHINH_TRI",
+        "b": "KY_NANG",
+        "r": 0.87,
+        "n": 34
+      },
+      {
+        "a": "CHINH_TRI",
+        "b": "THUC_HANH",
+        "r": 0.61,
+        "n": 33
+      },
+      {
+        "a": "KY_NANG",
+        "b": "THUC_HANH",
+        "r": 0.8,
+        "n": 32
+      }
+    ],
+    "tuong_quan_he_so_co": 1.0
+  },
+  "ti_le_truot_dot_xuat": 0.012,
+  "hieu_chinh": {
+    "_ghi_chu": "Kết quả hiệu chỉnh cho dữ liệu GIẢ LẬP khớp khảo sát (ml/hieu_chinh.py). So sánh khảo sát ↔ giả lập.",
+    "sai_lech": 0.0509,
+    "cpa_khao_sat": {
+      "Xuất sắc": 0.194,
+      "Giỏi": 0.417,
+      "Khá": 0.333,
+      "Trung bình": 0.028,
+      "Dưới 2.0": 0.028
+    },
+    "cpa_gia_lap": {
+      "Xuất sắc": 0.143,
+      "Giỏi": 0.293,
+      "Khá": 0.492,
+      "Trung bình": 0.067,
+      "Dưới 2.0": 0.005
+    },
+    "sd_trong_mon_khao_sat": 1.06,
+    "sd_trong_mon_gia_lap": 1.22,
+    "diem_mon": {
+      "MI1111": {
+        "khao_sat": 7.48,
+        "gia_lap": 7.63
+      },
+      "MI1141": {
+        "khao_sat": 7.19,
+        "gia_lap": 7.13
+      },
+      "MI1121": {
+        "khao_sat": 6.99,
+        "gia_lap": 7.02
+      },
+      "MI1131": {
+        "khao_sat": 7.23,
+        "gia_lap": 7.2
+      },
+      "MI2020": {
+        "khao_sat": 7.45,
+        "gia_lap": 7.47
+      },
+      "PH1111": {
+        "khao_sat": 7.93,
+        "gia_lap": 7.89
+      },
+      "PH1122": {
+        "khao_sat": 6.98,
+        "gia_lap": 7.04
+      },
+      "IT1110": {
+        "khao_sat": 7.88,
+        "gia_lap": 7.82
+      },
+      "ET2031": {
+        "khao_sat": 7.71,
+        "gia_lap": 7.6
+      },
+      "ET2100": {
+        "khao_sat": 7.97,
+        "gia_lap": 7.95
+      },
+      "ET2040": {
+        "khao_sat": 7.82,
+        "gia_lap": 7.82
+      },
+      "ET2050": {
+        "khao_sat": 6.97,
+        "gia_lap": 6.86
+      },
+      "ET3220": {
+        "khao_sat": 7.91,
+        "gia_lap": 7.81
+      },
+      "ET3230": {
+        "khao_sat": 8.12,
+        "gia_lap": 8.01
+      },
+      "ET2060": {
+        "khao_sat": 7.32,
+        "gia_lap": 7.23
+      },
+      "ET4020": {
+        "khao_sat": 7.8,
+        "gia_lap": 7.44
+      },
+      "ET3250": {
+        "khao_sat": 7.92,
+        "gia_lap": 7.35
+      },
+      "ET3210": {
+        "khao_sat": 7.45,
+        "gia_lap": 7.46
+      },
+      "ET3280": {
+        "khao_sat": 7.7,
+        "gia_lap": 7.33
+      },
+      "ET3300": {
+        "khao_sat": 7.75,
+        "gia_lap": 7.37
+      }
+    },
+    "ti_le_f_khao_sat": 0.0122,
+    "ti_le_f_gia_lap": 0.0142,
+    "gia_lap_cpa_tb": 3.11,
+    "gia_lap_diem_tb": 7.63,
+    "gia_lap_ti_le_f": 1.3
+  }
+}

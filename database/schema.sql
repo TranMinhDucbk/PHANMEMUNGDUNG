@@ -268,7 +268,8 @@ CREATE TABLE mo_hinh_ml (
     loai        VARCHAR(20)  NOT NULL CHECK (loai IN ('du_doan_diem', 'phan_cum_do_kho')),
     thuat_toan  VARCHAR(60)  NOT NULL,
     ngay_huan_luyen TIMESTAMP NOT NULL DEFAULT now(),
-    chi_so_danh_gia VARCHAR(200)                     -- ví dụ 'MAE=0.42'
+    chi_so_danh_gia VARCHAR(200),                    -- ví dụ 'MAE=0.42'
+    tham_so     JSONB                                -- migration 009: hệ số / tâm cụm (Render không giữ file)
 );
 
 CREATE TABLE do_kho_hoc_phan (

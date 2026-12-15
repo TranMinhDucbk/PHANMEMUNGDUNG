@@ -143,6 +143,9 @@ def sinh_bang_diem(mon_ctdt, tien_quyet, mo_dun, ts, so_luong=None):
         if r["loai"] != "song_hanh":                 # song hành = học cùng kỳ, không phải "học trước"
             mon_truoc.setdefault(r["ma_hp"], []).append(r["ma_hp_truoc"])
 
+    # Trượt đột xuất (bỏ thi, cấm thi): điểm bình thường gần chuẩn nên hầu như không có F; khảo sát có F
+    # thì cần "đuôi" này. Mặc định 0 (tham số tạm cũ giữ nguyên kết quả).
+    truot_dot_xuat = float(ts.get("ti_le_truot_dot_xuat", 0.0))
     theo_khoa = {int(k): v for k, v in ts["so_sinh_vien_theo_khoa"].items()}
     if so_luong:                                    # thu nhỏ (chạy thử), giữ tỷ lệ giữa các khóa
         tong = sum(theo_khoa.values())
@@ -172,6 +175,8 @@ def sinh_bang_diem(mon_ctdt, tien_quyet, mo_dun, ts, so_luong=None):
                     if truoc:
                         goc += ts["he_so_mon_truoc"] * (sum(truoc) / len(truoc) - ts["trung_binh_goc"])
                     d = _diem(goc, ts["do_lech_nhieu"], rng)
+                    if truot_dot_xuat and rng.random() < truot_dot_xuat:
+                        d = round(float(rng.uniform(0, 3.9)), 1)   # bỏ thi / bị cấm thi: F bất kể năng lực
                     lan_hoc.append({"mssv": mssv, "ma_hp": hp, "ma_hoc_ky": ma_ky(nam_vao, ky_thu), "diem": d})
                     tot_nhat[hp] = d
                     # Học lại (F) / học cải thiện (D, D+): kỳ hè ngay sau HK2, hoặc kỳ chính kế tiếp
