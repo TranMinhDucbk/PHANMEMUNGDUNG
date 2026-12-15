@@ -1,6 +1,7 @@
-/* Trang Kế hoạch học tập: khung trang + 3 tab.
+/* Trang Kế hoạch học tập: khung trang + 4 tab.
    - Tab "Lộ trình học tập" (Planner): code ở lo-trinh.js
    - Tab "Thời khóa biểu": code ở tkb.js
+   - Tab "Dự báo" (chặng 6, ML): code ở du-bao.js
    - Tab "Mục tiêu CPA" (What-if): code ở file này. Sinh viên chỉ chọn CPA mục tiêu (+ mức tối đa
      nghĩ mình đạt); GET /api/what-if trả kế hoạch kỳ tới, cách 1, cách 2. Không lưu gì. */
 const oThongBao = document.getElementById("thong-bao");
@@ -26,6 +27,7 @@ let lanGoi = 0;   // chỉ vẽ kết quả của lần gọi mới nhất
   khoiTaoLoTrinh();                 // lo-trinh.js
   khoiTaoWhatIf(toi);
   khoiTaoTkb();                     // tkb.js
+  khoiTaoDuBao();                   // du-bao.js
 })();
 
 /* ---------- Kỳ hiện tại + môn đang học ----------

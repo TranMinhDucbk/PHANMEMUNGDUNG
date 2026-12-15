@@ -437,3 +437,9 @@ details.so-sanh summary { cursor: pointer; color: var(--do); font-weight: 650; }
 .nhan-kho-4 { background: #fdecdc; color: #8a4510; }
 .nhan-kho-5 { background: var(--do-nhat); color: #8f1a1f; }
 .ghi-chu-do-kho { margin: 10px 0 0; font-size: 12px; }
+
+/* Tab Dự báo (chặng 6 bước 6b) */
+.bang-du-bao .ma-mon { font-weight: 700; margin-right: 6px; }
+.bang-du-bao .trang-thai { margin-left: 6px; }
+.bang-du-bao tr.nguy-co td { background: #fdf0f0; }
+.bang-du-bao tr.nguy-co td:nth-child(5) { color: #b3261e; font-weight: 700; }

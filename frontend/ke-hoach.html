@@ -43,7 +43,7 @@
       <button class="tab" role="tab" id="nut-tab-lo-trinh" data-tab="lo-trinh" aria-controls="tab-lo-trinh">Lộ trình học tập</button>
       <button class="tab" role="tab" id="nut-tab-what-if" data-tab="what-if" aria-controls="tab-what-if">Mục tiêu CPA (What-if)</button>
       <button class="tab" role="tab" id="nut-tab-tkb" data-tab="tkb" aria-controls="tab-tkb">Thời khóa biểu</button>
-      <button class="tab" role="tab" disabled title="Chặng 6: mô hình ML">Dự báo (sắp có)</button>
+      <button class="tab" role="tab" id="nut-tab-du-bao" data-tab="du-bao" aria-controls="tab-du-bao">Dự báo</button>
     </nav>
 
     <!-- ===================== TAB LỘ TRÌNH (Planner) ===================== -->
@@ -339,6 +339,46 @@
       <p class="phu">Vào trang <a href="/ket-qua.html">Kết quả học tập</a> nhập điểm các môn đã học trước.</p>
     </section>
     </div>
+    <!-- ===================== TAB DỰ BÁO (chặng 6 bước 6b) ===================== -->
+    <div id="tab-du-bao" role="tabpanel" hidden>
+      <h2 class="tieu-de-tab">Dự báo điểm và CPA khi ra trường</h2>
+      <p class="phu">Mô hình học máy đoán điểm các môn bạn còn phải học, từ điểm các môn đã có. Không lưu gì.</p>
+      <div id="db-thong-bao" class="thong-bao"></div>
+      <p class="phu" id="db-dang-tai">Đang tính…</p>
+
+      <div id="db-chinh" hidden>
+        <section class="hero">
+          <div>
+            <div class="hero-nho">CPA hiện tại → dự kiến khi ra trường</div>
+            <div class="hero-so"><span id="db-cpa-ht">—</span> → <span id="db-cpa-dk">—</span></div>
+            <div class="hero-nho" id="db-tom-tat">—</div>
+          </div>
+          <div class="hero-phai">
+            <div><span>Kịch bản xấu → tốt</span><b id="db-khoang">—</b></div>
+            <div><span>Xếp loại dự kiến</span><b id="db-xep-loai">—</b></div>
+            <div><span>Môn được dự báo</span><b id="db-so-mon">—</b></div>
+            <div><span>Môn có nguy cơ F</span><b id="db-nguy-co">—</b></div>
+          </div>
+        </section>
+        <p class="phu nho" id="db-luu-y"></p>
+
+        <section class="the">
+          <div class="the-ten">Điểm dự báo từng môn</div>
+          <p class="phu nho">Sai số trung bình của mô hình là ±<span id="db-mae">—</span> điểm (đo trên sinh viên không có trong dữ liệu học).
+            Dòng đỏ: cận dưới đã dưới ngưỡng qua môn, nên dành thêm thời gian.</p>
+          <table class="bang bang-du-bao" id="bang-du-bao">
+            <thead><tr><th>Môn</th><th>Kỳ</th><th>TC</th><th>Độ khó</th><th>Dự báo</th><th>Khoảng</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
+        <p class="phu nho" id="db-mo-hinh"></p>
+      </div>
+
+      <section class="the trong" id="db-trong" hidden>
+        <div class="the-ten" id="db-trong-ten">Chưa có điểm nào</div>
+        <p class="phu" id="db-trong-chu">Vào trang <a href="/ket-qua.html">Kết quả học tập</a> nhập điểm ít nhất 1 môn để mô hình có cơ sở dự báo.</p>
+      </section>
+    </div>
   </main>
 
   <footer class="chan-trang">
@@ -349,6 +389,7 @@
   <script src="/js/khung.js"></script>
   <script src="/js/lo-trinh.js"></script>
   <script src="/js/tkb.js"></script>
+  <script src="/js/du-bao.js"></script>
   <script src="/js/ke-hoach.js"></script>
 </body>
 </html>
