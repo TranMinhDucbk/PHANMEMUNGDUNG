@@ -420,3 +420,11 @@ details.so-sanh summary { cursor: pointer; color: var(--do); font-weight: 650; }
   .tkb-mon .tkb-chon-lop { grid-column: 1 / -1; grid-row: 2; }
 }
 #tkb-da-luu .hang-nut { flex-wrap: nowrap; }
+
+/* Trang quản trị: khung tạo tài khoản (mở/đóng bằng <details>) */
+.tao-tai-khoan { margin: 4px 0 14px; }
+.tao-tai-khoan > summary { display: inline-block; list-style: none; cursor: pointer; }
+.tao-tai-khoan > summary::-webkit-details-marker { display: none; }
+.tao-tai-khoan[open] > summary { margin-bottom: 12px; }
+.tao-tai-khoan form { max-width: 640px; }
+.tao-tai-khoan select { width: 100%; padding: 11px 12px; border: 1px solid var(--vien); border-radius: 10px; font-size: 14px; background: #fff; }

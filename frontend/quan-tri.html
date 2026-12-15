@@ -40,6 +40,42 @@
         <div class="the-ten">Tài khoản</div>
         <input id="tim" type="search" class="o-tim" placeholder="Tìm tên đăng nhập, MSSV, email...">
       </div>
+      <details class="tao-tai-khoan" id="khung-tao">
+        <summary class="nut-phu">+ Tạo tài khoản</summary>
+        <form id="form-tao" class="cac-truong">
+          <div class="hai-cot">
+            <div class="truong"><label for="tao-vai-tro">Vai trò</label>
+              <select id="tao-vai-tro" name="vai_tro">
+                <option value="user">Sinh viên</option>
+                <option value="admin">Quản trị</option>
+              </select></div>
+            <div class="truong"><label for="tao-email">Email <span class="goi-y">(không bắt buộc; dùng để lấy lại mật khẩu)</span></label>
+              <input id="tao-email" name="email" type="email" maxlength="254" autocomplete="off"></div>
+          </div>
+          <div id="truong-sinh-vien">
+            <div class="hai-cot">
+              <div class="truong"><label for="tao-mssv">Mã số sinh viên</label>
+                <input id="tao-mssv" name="mssv" pattern="[A-Za-z0-9]{4,12}" required></div>
+              <div class="truong"><label for="tao-khoa">Khóa <span class="goi-y">(K70 trở đi tự dùng CTĐT mới)</span></label>
+                <input id="tao-khoa" name="khoa" type="number" min="60" max="80" placeholder="69" required></div>
+            </div>
+            <div class="hai-cot">
+              <div class="truong"><label for="tao-ho-dem">Họ và tên đệm</label>
+                <input id="tao-ho-dem" name="ho_dem" maxlength="100" required></div>
+              <div class="truong"><label for="tao-ten">Tên</label>
+                <input id="tao-ten" name="ten" maxlength="50" required></div>
+            </div>
+          </div>
+          <div class="hai-cot">
+            <div class="truong"><label for="tao-ten-dang-nhap">Tên đăng nhập</label>
+              <input id="tao-ten-dang-nhap" name="ten_dang_nhap" pattern="[A-Za-z0-9_.]{3,50}" autocomplete="off" required></div>
+            <div class="truong"><label for="tao-mat-khau">Mật khẩu ban đầu (ít nhất 8 ký tự)</label>
+              <input id="tao-mat-khau" name="mat_khau" type="text" minlength="8" maxlength="72" autocomplete="off" required></div>
+          </div>
+          <div id="thong-bao-tao" class="thong-bao"></div>
+          <button class="nut-chinh" type="submit">Tạo tài khoản</button>
+        </form>
+      </details>
       <div class="cuon-ngang">
         <table class="bang bang-tai-khoan" id="bang-tai-khoan">
           <thead><tr><th>Tên đăng nhập</th><th>Vai trò</th><th>MSSV</th><th>Email</th><th>Ngày tạo</th><th>Trạng thái</th><th></th></tr></thead>

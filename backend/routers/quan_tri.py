@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from backend.core.phan_quyen import yeu_cau_admin
-from backend.schemas.quan_tri import DoiTrangThaiVao, TaiKhoanQuanTriRa
+from backend.schemas.quan_tri import DoiTrangThaiVao, TaiKhoanQuanTriRa, TaoTaiKhoanVao
 from backend.services import quan_tri_service
 
 # dependencies=[...] ở cấp router: áp cho mọi API bên dưới, không sợ quên ở API nào
@@ -13,6 +13,15 @@ router = APIRouter(prefix="/api/admin", tags=["Quản trị"], dependencies=[Dep
 def danh_sach_tai_khoan(tim: str | None = None):
     """Danh sách tài khoản. ?tim=... lọc theo tên đăng nhập / mssv / email."""
     return quan_tri_service.danh_sach_tai_khoan(tim)
+
+
+@router.post("/tai-khoan", response_model=TaiKhoanQuanTriRa, status_code=status.HTTP_201_CREATED)
+def tao_tai_khoan(du_lieu: TaoTaiKhoanVao):
+    """Tạo tài khoản sinh viên hoặc admin (không cần mã email). Sinh viên: CTĐT tự chọn theo khóa."""
+    try:
+        return quan_tri_service.tao_tai_khoan(du_lieu)
+    except quan_tri_service.TrungTaiKhoan as loi:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(loi))
 
 
 @router.patch("/tai-khoan/{ma_tai_khoan}", response_model=TaiKhoanQuanTriRa)

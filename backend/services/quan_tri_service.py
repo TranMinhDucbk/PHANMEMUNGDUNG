@@ -1,6 +1,7 @@
 """Service quản trị: quy tắc khóa/mở tài khoản, gom thống kê tổng hợp."""
 from backend.core.database import get_connection
-from backend.repositories import quan_tri_repo
+from backend.core.security import bam_mat_khau
+from backend.repositories import quan_tri_repo, sinh_vien_repo, tai_khoan_repo
 
 # Nhóm nhỏ hơn số này thì không hiện số liệu (tránh suy ra điểm của từng người)
 NGUONG_AN_DANH = 5
@@ -12,6 +13,32 @@ class KhongTimThay(Exception):
 
 class KhongDuocPhep(Exception):
     """Thao tác không được phép (tự khóa mình, khóa admin khác)."""
+
+
+class TrungTaiKhoan(Exception):
+    """Tên đăng nhập / email / MSSV đã có tài khoản, hoặc không có CTĐT cho khóa đó."""
+
+
+def tao_tai_khoan(du_lieu):
+    """Admin tạo tài khoản sinh viên hoặc admin, KHÔNG cần mã email (admin tự chịu trách nhiệm).
+    Sinh viên: chưa có hồ sơ thì tạo sinh_vien (CTĐT theo khóa), có rồi (ví dụ TEST01) thì chỉ gắn tài khoản.
+    Một transaction: lỗi giữa chừng thì không tạo gì."""
+    with get_connection() as conn:
+        if tai_khoan_repo.tim_theo_ten_dang_nhap(conn, du_lieu.ten_dang_nhap):
+            raise TrungTaiKhoan("Tên đăng nhập đã được dùng")
+        if du_lieu.email and tai_khoan_repo.tim_theo_email(conn, du_lieu.email):
+            raise TrungTaiKhoan("Email này đã có tài khoản")
+        if du_lieu.vai_tro == "user":
+            if tai_khoan_repo.tim_theo_mssv(conn, du_lieu.mssv):
+                raise TrungTaiKhoan("MSSV này đã có tài khoản")
+            if sinh_vien_repo.lay_sinh_vien(conn, du_lieu.mssv) is None:
+                ma_ctdt = sinh_vien_repo.chon_ctdt_theo_khoa(conn, du_lieu.ma_ctdt, du_lieu.khoa)
+                if ma_ctdt is None:
+                    raise TrungTaiKhoan(f"Không có chương trình đào tạo {du_lieu.ma_ctdt} cho khóa {du_lieu.khoa}")
+                sinh_vien_repo.tao_sinh_vien(conn, du_lieu.mssv, du_lieu.ho_dem, du_lieu.ten, ma_ctdt, du_lieu.khoa)
+        ma = tai_khoan_repo.tao_tai_khoan(conn, du_lieu.ten_dang_nhap, bam_mat_khau(du_lieu.mat_khau),
+                                          du_lieu.vai_tro, du_lieu.mssv, du_lieu.email)
+        return quan_tri_repo.lay_tai_khoan(conn, ma)
 
 
 def danh_sach_tai_khoan(tim=None):

@@ -111,3 +111,61 @@ def test_thong_ke_du_nguoi_thi_hien(qt):
     r = client.get("/api/admin/thong-ke", headers=ADMIN()).json()
     assert r["phan_bo_cpa"][0] == {"muc": "Giỏi", "tu_cpa": 3.2, "so_sinh_vien": 7}
     assert r["nguong_an_danh"] == 5
+
+
+# ---------- Admin tạo tài khoản ----------
+@pytest.fixture
+def tao(qt, db, monkeypatch):
+    """Thêm repository giả cho việc tạo tài khoản (dùng chung database giả của test_auth_api)."""
+    monkeypatch.setattr(quan_tri_repo, "lay_tai_khoan", lambda c, ma: {
+        **{k: v for k, v in db.tai_khoan[ma].items() if k != "mat_khau_hash"},
+        "ngay_tao": datetime(2026, 12, 15, tzinfo=timezone.utc), "dang_hoat_dong": True,
+        "email": db.tai_khoan[ma].get("email")} if ma in db.tai_khoan else None)
+    return db
+
+
+SV_MOI = {"vai_tro": "user", "ten_dang_nhap": "svmoi", "mat_khau": "matkhau123", "email": "",
+          "mssv": "20250099", "ho_dem": "Trần", "ten": "An", "khoa": 70}
+
+
+def test_chi_admin_tao_duoc(tao):
+    assert client.post("/api/admin/tai-khoan", json=SV_MOI).status_code == 401
+    assert client.post("/api/admin/tai-khoan", json=SV_MOI, headers=USER()).status_code == 403
+
+
+def test_admin_tao_sinh_vien(tao):
+    r = client.post("/api/admin/tai-khoan", json=SV_MOI, headers=ADMIN())
+    assert r.status_code == 201 and r.json()["vai_tro"] == "user" and r.json()["mssv"] == "20250099"
+    assert r.json()["email"] is None and "mat_khau_hash" not in r.json()
+    assert tao.sinh_vien["20250099"]["ma_ctdt"] == "ET1-K70"           # khóa 70 → CTĐT mới
+    assert client.post("/api/auth/dang-nhap", data={"username": "svmoi", "password": "matkhau123"}).status_code == 200
+
+
+def test_admin_tao_admin(tao):
+    r = client.post("/api/admin/tai-khoan", headers=ADMIN(), json={
+        "vai_tro": "admin", "ten_dang_nhap": "admin3", "mat_khau": "admin12345", "email": "QT@Gmail.com "})
+    assert r.status_code == 201 and r.json()["vai_tro"] == "admin" and r.json()["mssv"] is None
+    assert r.json()["email"] == "qt@gmail.com"
+    h = header("admin3", "admin12345")
+    assert client.get("/api/admin/thong-ke", headers=h).status_code == 200    # admin mới vào được trang quản trị
+
+
+@pytest.mark.parametrize("sua, ma_loi", [
+    ({"ten_dang_nhap": "test01"}, 409),                    # tên đã dùng
+    ({"mssv": "TEST01"}, 409),                             # MSSV đã có tài khoản
+    ({"mssv": None}, 422), ({"khoa": None}, 422),          # sinh viên thiếu thông tin
+    ({"mat_khau": "1234567"}, 422), ({"vai_tro": "giang_vien"}, 422), ({"email": "khong-phai-email"}, 422),
+    ({"vai_tro": "admin"}, 422),                           # admin không được gắn MSSV
+    ({"ma_ctdt": "XX"}, 409),                              # không có CTĐT
+])
+def test_tao_tai_khoan_loi(tao, sua, ma_loi):
+    so_tk = len(tao.tai_khoan)
+    assert client.post("/api/admin/tai-khoan", json={**SV_MOI, **sua}, headers=ADMIN()).status_code == ma_loi
+    assert len(tao.tai_khoan) == so_tk                     # lỗi thì không tạo gì
+
+
+def test_tao_trung_email(tao):
+    client.post("/api/admin/tai-khoan", json={**SV_MOI, "email": "an@sis.hust.edu.vn"}, headers=ADMIN())
+    r = client.post("/api/admin/tai-khoan", headers=ADMIN(), json={**SV_MOI, "ten_dang_nhap": "svmoi2",
+                    "mssv": "20250098", "email": "an@sis.hust.edu.vn"})
+    assert r.status_code == 409 and "Email" in r.json()["detail"]

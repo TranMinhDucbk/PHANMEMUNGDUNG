@@ -1,5 +1,5 @@
 /* Trang quản trị: thẻ số liệu, phân bố CPA, thống kê môn (đều tổng hợp, không kèm tên),
-   danh sách tài khoản + khóa/mở. Chỉ admin (sinh viên vào sẽ bị chuyển về Tổng quan). */
+   danh sách tài khoản + khóa/mở + tạo tài khoản. Chỉ admin (sinh viên vào sẽ bị chuyển về Tổng quan). */
 const oThongBao = document.getElementById("thong-bao");
 let toi = null;
 
@@ -131,4 +131,49 @@ let henTim;
 document.getElementById("tim").addEventListener("input", (e) => {
   clearTimeout(henTim);
   henTim = setTimeout(() => taiTaiKhoan(e.target.value.trim()).catch(l => hienThongBao(oThongBao, l.message)), 300);
+});
+
+// ---------- Tạo tài khoản (sinh viên hoặc quản trị, không cần mã email) ----------
+const formTao = document.getElementById("form-tao");
+const oTaoThongBao = document.getElementById("thong-bao-tao");
+const khungSinhVien = document.getElementById("truong-sinh-vien");
+
+function capNhatTruongTheoVaiTro() {
+  const laSinhVien = formTao.vai_tro.value === "user";
+  khungSinhVien.hidden = !laSinhVien;
+  // Ô bị ẩn không được "required", nếu không trình duyệt không cho gửi form
+  for (const o of khungSinhVien.querySelectorAll("input")) o.required = laSinhVien;
+}
+formTao.vai_tro.addEventListener("change", capNhatTruongTheoVaiTro);
+capNhatTruongTheoVaiTro();
+
+formTao.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  anThongBao(oTaoThongBao);
+  const f = formTao;
+  const laSinhVien = f.vai_tro.value === "user";
+  const duLieu = {
+    vai_tro: f.vai_tro.value,
+    ten_dang_nhap: f.ten_dang_nhap.value.trim(),
+    mat_khau: f.mat_khau.value,
+    email: f.email.value.trim() || null,
+  };
+  if (laSinhVien) {
+    Object.assign(duLieu, { mssv: f.mssv.value.trim(), ho_dem: f.ho_dem.value.trim(),
+                            ten: f.ten.value.trim(), khoa: Number(f.khoa.value) });
+  }
+  const nut = f.querySelector("button[type=submit]");
+  nut.disabled = true;
+  try {
+    const tk = await goiApi("/api/admin/tai-khoan", { method: "POST", json: duLieu });
+    hienThongBao(oThongBao, `Đã tạo tài khoản ${tk.vai_tro === "admin" ? "quản trị" : "sinh viên"} "${tk.ten_dang_nhap}". Hãy gửi mật khẩu ban đầu cho người dùng.`, "ok");
+    f.reset();
+    capNhatTruongTheoVaiTro();
+    document.getElementById("khung-tao").open = false;
+    await Promise.all([taiThongKe(), taiTaiKhoan(document.getElementById("tim").value.trim())]);
+  } catch (loi) {
+    hienThongBao(oTaoThongBao, loi.message);
+  } finally {
+    nut.disabled = false;
+  }
 });
