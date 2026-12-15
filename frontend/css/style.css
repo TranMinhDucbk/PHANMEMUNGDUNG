@@ -428,3 +428,12 @@ details.so-sanh summary { cursor: pointer; color: var(--do); font-weight: 650; }
 .tao-tai-khoan[open] > summary { margin-bottom: 12px; }
 .tao-tai-khoan form { max-width: 640px; }
 .tao-tai-khoan select { width: 100%; padding: 11px 12px; border: 1px solid var(--vien); border-radius: 10px; font-size: 14px; background: #fff; }
+
+/* Chặng 6: nhãn độ khó môn (K-Means 5 mức) trong lộ trình — xanh (dễ) → đỏ (khó) */
+.nhan-kho { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.nhan-kho-1 { background: #e6f4ea; color: #1e6b34; }
+.nhan-kho-2 { background: #eef6e4; color: #46651c; }
+.nhan-kho-3 { background: #f1f1f4; color: #55555f; }
+.nhan-kho-4 { background: #fdecdc; color: #8a4510; }
+.nhan-kho-5 { background: var(--do-nhat); color: #8f1a1f; }
+.ghi-chu-do-kho { margin: 10px 0 0; font-size: 12px; }

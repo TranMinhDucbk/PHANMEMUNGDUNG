@@ -2,8 +2,8 @@
 from datetime import date
 
 from backend.core.database import get_connection
-from backend.repositories import ctdt_repo, ke_hoach_repo, ket_qua_repo
-from backend.services import planner
+from backend.repositories import ctdt_repo, ke_hoach_repo, ket_qua_repo, mo_hinh_repo
+from backend.services import do_kho_ky, planner
 
 SO_KE_HOACH_TOI_DA = 10        # mỗi sinh viên lưu tối đa 10 kế hoạch
 
@@ -112,9 +112,9 @@ def goi_y_so_nam(mssv, v):
 
 
 def xem_truoc(mssv, v):
-    """Lập lộ trình để xem, KHÔNG lưu."""
+    """Lập lộ trình để xem, KHÔNG lưu. Kèm độ khó từng môn + nhận xét mỗi kỳ (nếu đã train mô hình)."""
     with get_connection() as conn:
-        return _lap(conn, mssv, v)
+        return do_kho_ky.gan_do_kho(_lap(conn, mssv, v), mo_hinh_repo.lay_do_kho(conn))
 
 
 def luu(mssv, v):
@@ -130,7 +130,8 @@ def luu(mssv, v):
                 ke_hoach_repo.them_mon(conn, ma, ky["ma_hoc_ky"], m["ma_hp"])
         if v.ma_mo_dun is not None:
             ke_hoach_repo.dat_mo_dun(conn, mssv, v.ma_mo_dun)
-    return {"ma_ke_hoach": ma, **lo_trinh}
+        do_kho = mo_hinh_repo.lay_do_kho(conn)
+    return do_kho_ky.gan_do_kho({"ma_ke_hoach": ma, **lo_trinh}, do_kho)
 
 
 def danh_sach(mssv):
@@ -146,6 +147,7 @@ def chi_tiet(mssv, ma_ke_hoach):
             raise KhongTimThay("Không có kế hoạch này")
         lan_hoc = ket_qua_repo.lay_cac_lan_hoc(conn, mssv)
         thang_diem = ket_qua_repo.lay_thang_diem(conn, mssv)
+        do_kho = mo_hinh_repo.lay_do_kho(conn)
     cac_ky = []
     for m in kh.pop("mon"):
         if not cac_ky or cac_ky[-1]["ma_hoc_ky"] != m["ma_hoc_ky"]:
@@ -153,7 +155,7 @@ def chi_tiet(mssv, ma_ke_hoach):
                            "tong_tc": 0, "mon": []})
         cac_ky[-1]["mon"].append({"ma_hp": m["ma_hp"], "ten_hp": m["ten_hp"], "so_tc": m["so_tc"]})
         cac_ky[-1]["tong_tc"] += m["so_tc"]
-    return {**kh, **planner.doi_chieu(cac_ky, lan_hoc, thang_diem)}
+    return do_kho_ky.gan_do_kho({**kh, **planner.doi_chieu(cac_ky, lan_hoc, thang_diem)}, do_kho)
 
 
 def chot(mssv, ma_ke_hoach):

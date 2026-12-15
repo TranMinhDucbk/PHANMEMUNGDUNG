@@ -252,6 +252,14 @@ function veLoTrinh(d, than) {
     tc.className = "dem";
     tc.textContent = `${k.tong_tc} TC`;
     dau.append(ten, tc);
+    if (k.nhan_xet) {
+      // Nhận xét độ khó của kỳ (mô hình K-Means, chặng 6): chỉ để tham khảo, không đổi lịch
+      const nx = document.createElement("span");
+      nx.className = { qua_suc: "nhan-do", an_toan: "nhan-ok", qua_de: "nhan-vang" }[k.nhan_xet.loai];
+      nx.textContent = k.nhan_xet.chu;
+      nx.title = `Độ khó trung bình ${k.nhan_xet.do_kho_tb.toFixed(1)}/5 (theo tín chỉ), ${k.nhan_xet.so_mon_kho} môn Khó/Rất khó`;
+      dau.appendChild(nx);
+    }
     if (than) {
       // Chỉnh riêng số tín chỉ tối đa của kỳ này
       const nhan = document.createElement("label");
@@ -292,6 +300,15 @@ function veLoTrinh(d, than) {
       so.className = "dem";
       so.textContent = `${m.so_tc} TC`;
       li.appendChild(so);
+      if (m.do_kho) {
+        const dk = document.createElement("span");
+        dk.className = `nhan-kho nhan-kho-${m.do_kho.muc}`;
+        dk.textContent = m.do_kho.ten + (m.do_kho.do_tin_cay === "thap" ? "?" : "");
+        dk.title = m.do_kho.do_tin_cay === "thap"
+          ? "Chưa đủ dữ liệu điểm của môn này: tạm xếp mức Vừa"
+          : `Độ khó ${m.do_kho.muc}/5 (mô hình K-Means)`;
+        li.appendChild(dk);
+      }
       if (m.trang_thai && m.trang_thai !== "chua_hoc") {
         // Kế hoạch đã lưu: đối chiếu với điểm hiện tại
         const [chu, lop] = TRANG_THAI_LT[m.trang_thai];
@@ -325,6 +342,11 @@ function veLoTrinh(d, than) {
     }
     the.appendChild(ds);
     khung.appendChild(the);
+  }
+  const ghiChu = document.getElementById("ghi-chu-do-kho");
+  if (ghiChu) {
+    ghiChu.hidden = !d.do_kho;
+    ghiChu.textContent = d.do_kho ? d.do_kho.ghi_chu : "";
   }
 }
 

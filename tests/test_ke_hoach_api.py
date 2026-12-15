@@ -5,11 +5,15 @@ from datetime import datetime
 
 import pytest
 
-from backend.repositories import ctdt_repo, ke_hoach_repo, ket_qua_repo
+from backend.repositories import ctdt_repo, ke_hoach_repo, ket_qua_repo, mo_hinh_repo
 from backend.services import ke_hoach_service
 from tests.test_auth_api import client, db, header  # noqa: F401  (fixture)
 from tests.test_gpa_engine import THANG_DIEM
 from tests.test_planner import CTDT, DA_HOC, MO_DUN
+
+# Độ khó giả (chặng 6): mọi môn CTĐT thử mức 3 Vừa, môn đầu tiên mức 5 Rất khó
+DO_KHO = {m["ma_hp"]: {"muc": 3, "do_tin_cay": "cao"} for m in CTDT}
+DO_KHO[CTDT[0]["ma_hp"]] = {"muc": 5, "do_tin_cay": "cao"}
 
 
 class KeHoachGia:
@@ -60,6 +64,7 @@ def kh(db, monkeypatch):
     monkeypatch.setattr(ke_hoach_service, "get_connection", lambda: nullcontext())
     monkeypatch.setattr(ctdt_repo, "lay_mon_theo_ctdt", lambda c, mssv: CTDT)
     monkeypatch.setattr(ctdt_repo, "lay_tien_quyet", lambda c, mssv: [])
+    monkeypatch.setattr(mo_hinh_repo, "lay_do_kho", lambda c: DO_KHO)
     monkeypatch.setattr(ket_qua_repo, "lay_ket_qua", lambda c, mssv: DA_HOC if mssv == "TEST01" else [])
     monkeypatch.setattr(ket_qua_repo, "lay_thang_diem", lambda c, mssv: THANG_DIEM)
     monkeypatch.setattr(ket_qua_repo, "lay_cac_lan_hoc", lambda c, mssv: [
@@ -146,6 +151,20 @@ def test_xem_khong_luu(kh):
     assert kh.ke_hoach == {} and kh.mo_dun_sv["TEST01"] is None
 
 
+def test_xem_co_do_kho_va_nhan_xet_ky(kh):
+    d = client.post("/api/ke-hoach/xem", json=VAO, headers=sv()).json()
+    mon = [m for k in d["cac_ky"] for m in k["mon"] if m["so_tc"] > 0]
+    assert mon and all(m["do_kho"]["ten"] in ("Vừa", "Rất khó") for m in mon)
+    assert all(k["nhan_xet"]["loai"] in ("an_toan", "qua_suc", "qua_de") for k in d["cac_ky"] if "nhan_xet" in k)
+    assert "GIẢ LẬP" in d["do_kho"]["ghi_chu"]
+
+
+def test_chua_train_khong_co_do_kho(kh, monkeypatch):
+    monkeypatch.setattr(mo_hinh_repo, "lay_do_kho", lambda c: {})
+    d = client.post("/api/ke-hoach/xem", json=VAO, headers=sv()).json()
+    assert "do_kho" not in d and all("nhan_xet" not in k for k in d["cac_ky"])
+
+
 def test_xem_chua_chon_mo_dun_thi_nhac(kh):
     d = client.post("/api/ke-hoach/xem", json={"tc_moi_ky": 12}, headers=sv()).json()
     assert len(d["cho_chon"]) == 2
@@ -223,6 +242,7 @@ def test_chi_tiet_co_doi_chieu_diem(kh):
     ct = client.get(f"/api/ke-hoach/{ma}", headers=sv()).json()
     assert ct["tom_tat"]["chua_hoc"] == ct["tom_tat"]["tong"] > 0       # chưa nhập điểm mới nào
     assert all(m["trang_thai"] == "chua_hoc" for k in ct["cac_ky"] for m in k["mon"])
+    assert any("do_kho" in m for k in ct["cac_ky"] for m in k["mon"])      # kế hoạch đã lưu cũng có độ khó
 
 
 def test_khong_xem_duoc_ke_hoach_nguoi_khac(kh):
