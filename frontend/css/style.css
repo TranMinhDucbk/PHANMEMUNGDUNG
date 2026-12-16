@@ -455,3 +455,7 @@ details.so-sanh summary { cursor: pointer; color: var(--do); font-weight: 650; }
 /* Quản trị mô hình ML (chặng 6 bước 6d) */
 .the-mo-hinh { margin-top: 12px; }
 .nhat-ky { white-space: pre-wrap; font-size: 12px; background: #f7f7f9; border-radius: 8px; padding: 10px; max-height: 320px; overflow: auto; }
+
+/* Bước B: TKB đang học */
+.khung-dang-hoc { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--vien); }
+.khung-dang-hoc p { margin: 0 0 8px; }

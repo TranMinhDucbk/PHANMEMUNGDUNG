@@ -168,3 +168,26 @@ def xoa_tkb(mssv, ma_hoc_ky):
     with get_connection() as conn:
         if tkb_da_luu_repo.xoa(conn, mssv, ma_hoc_ky) == 0:
             raise KhongTimThay(f"Chưa lưu thời khóa biểu kỳ {ma_hoc_ky}")
+
+
+def luu_tkb_dang_hoc(mssv, ma_hoc_ky, cac_lop):
+    """Bước B: TKB kỳ đang học — sinh viên tự chọn đúng các lớp mình đang học (không xếp) rồi lưu.
+    Lưu đè TKB của kỳ (như luu_tkb) VÀ đồng bộ "môn đang học" của kỳ đó (lần học chưa có điểm, bảng ket_qua):
+      - môn trong TKB mới → thêm đang học (đã có lần học kỳ đó, kể cả đã có điểm, thì giữ nguyên);
+      - môn có trong TKB CŨ của kỳ nhưng không còn trong TKB mới → bỏ đang học (chỉ khi chưa có điểm).
+    Môn đang học thêm tay (không có trong TKB cũ) thì không đụng tới. Một transaction."""
+    moi = {l["ma_hp"] for l in cac_lop}
+    with get_connection() as conn:
+        ctdt = ctdt_repo.lay_ma_hp_trong_ctdt(conn, mssv)
+        sai = sorted(moi - set(ctdt))
+        if sai:
+            raise LoiTkb("Môn không thuộc chương trình đào tạo của bạn: " + ", ".join(sai))
+        cu = next((t for t in tkb_da_luu_repo.lay(conn, mssv) if t["ma_hoc_ky"] == ma_hoc_ky), None)
+        mon_cu = {l["ma_hp"] for l in cu["lop"]} if cu else set()
+        ke_hoach_repo.them_hoc_ky_neu_chua_co(conn, ma_hoc_ky)
+        tkb_da_luu_repo.thay_the(conn, mssv, ma_hoc_ky, cac_lop)
+        for ma in sorted(moi):
+            ket_qua_repo.them_dang_hoc(conn, mssv, ma, ma_hoc_ky)
+        bo = [ma for ma in sorted(mon_cu - moi) if ket_qua_repo.bo_dang_hoc(conn, mssv, ma, ma_hoc_ky)]
+        tkb = next(t for t in tkb_da_luu_repo.lay(conn, mssv) if t["ma_hoc_ky"] == ma_hoc_ky)
+    return {**tkb, "dang_hoc": sorted(moi), "bo_dang_hoc": bo}

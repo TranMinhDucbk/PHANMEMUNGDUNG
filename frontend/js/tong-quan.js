@@ -1,10 +1,12 @@
-/* Trang tổng quan: CPA, tín chỉ tích lũy, GPA từng kỳ (biểu đồ cột + bảng). */
+/* Trang tổng quan: CPA, tín chỉ tích lũy, GPA từng kỳ (biểu đồ cột + bảng); thời khóa biểu kỳ này (bước B,
+   vẽ bằng veLuoiTuan / veBangLop của tkb.js). */
 const oThongBao = document.getElementById("thong-bao");
 
 (async () => {
   try {
     const toi = await veKhung("tong-quan", "user");
     document.getElementById("loi-chao").textContent = `Xin chào, ${toi.ten_dang_nhap}`;
+    veTkbKyNay();                                // không chờ: lỗi TKB không làm hỏng phần điểm
 
     // Gọi 2 API cùng lúc (song song), chờ cả hai xong
     const [cpa, gpa] = await Promise.all([
@@ -101,4 +103,43 @@ function veBieuDo(cacKy) {
   });
 
   khung.appendChild(svg);
+}
+
+
+/* ---------- Thời khóa biểu kỳ này (bước B) ----------
+   Kỳ hiện tại = kỳ sinh viên chọn ở trang Kế hoạch (nhớ trên trình duyệt), không có thì theo ngày.
+   Có TKB đã lưu của đúng kỳ đó → vẽ; không có thì lấy TKB đã lưu gần nhất KHÔNG muộn hơn kỳ hiện tại. */
+function kyHienTaiTq() {
+  let ky = null;
+  try { ky = localStorage.getItem("ktpmud_ky_hien_tai"); } catch { /* bỏ qua */ }
+  if (ky) return ky;
+  const d = new Date(), thang = d.getMonth() + 1;
+  const nam = thang >= 9 ? d.getFullYear() : d.getFullYear() - 1;
+  return `${nam}${(thang >= 9 || thang === 1) ? 1 : (thang <= 6 ? 2 : 3)}`;
+}
+
+async function veTkbKyNay() {
+  const moTa = document.getElementById("tq-tkb-mo-ta");
+  let ds;
+  try {
+    ds = await goiApi("/api/tkb/da-luu");
+  } catch (loi) {
+    moTa.textContent = loi.message;
+    return;
+  }
+  const ky = kyHienTaiTq();
+  const t = ds.find(x => x.ma_hoc_ky === ky) || ds.find(x => x.ma_hoc_ky <= ky);
+  if (!t) {
+    moTa.textContent = `Chưa có thời khóa biểu ${tenHocKy(ky)}. Đăng ký xong thì tải file TKB của trường, chọn đúng lớp `
+      + "đang học và lưu: các môn đó tự thành môn đang học.";
+    return;
+  }
+  const soMon = new Set(t.lop.map(l => l.ma_hp)).size;
+  document.getElementById("tq-tkb-ten").textContent = `Thời khóa biểu ${tenHocKy(t.ma_hoc_ky)}`;
+  moTa.textContent = `${soMon} môn, ${t.lop.length} lớp · lưu lúc ${new Date(t.ngay_luu).toLocaleString("vi-VN")}`
+    + (t.ma_hoc_ky !== ky ? ` (chưa có TKB ${tenHocKy(ky)}, đang hiện kỳ gần nhất)` : "");
+  document.getElementById("tq-tkb-nut").textContent = "Cập nhật TKB";
+  document.getElementById("tq-tkb-co").hidden = false;
+  veLuoiTuan(document.getElementById("tq-tkb-luoi"), t.lop, [], []);
+  veBangLop(document.querySelector("#tq-tkb-bang tbody"), t.lop);
 }

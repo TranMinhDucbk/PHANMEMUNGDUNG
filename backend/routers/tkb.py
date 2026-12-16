@@ -69,6 +69,15 @@ def luu_tkb(du_lieu: LuuTkbVao, ma_hoc_ky: str = MA_KY, nguoi_dung=Depends(lay_n
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(loi))
 
 
+@router.put("/dang-hoc/{ma_hoc_ky}")
+def luu_tkb_dang_hoc(du_lieu: LuuTkbVao, ma_hoc_ky: str = MA_KY, nguoi_dung=Depends(lay_nguoi_dung_hien_tai)):
+    """Bước B: lưu TKB kỳ ĐANG HỌC (lớp sinh viên tự chọn, không xếp) + các môn đó thành "môn đang học"."""
+    try:
+        return tkb.luu_tkb_dang_hoc(_mssv_cua(nguoi_dung), ma_hoc_ky, [l.model_dump() for l in du_lieu.lop])
+    except tkb.LoiTkb as loi:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(loi))
+
+
 @router.delete("/da-luu/{ma_hoc_ky}", status_code=status.HTTP_204_NO_CONTENT)
 def xoa_tkb(ma_hoc_ky: str = MA_KY, nguoi_dung=Depends(lay_nguoi_dung_hien_tai)):
     try:

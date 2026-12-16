@@ -31,6 +31,7 @@ function khoiTaoTkb() {
   document.getElementById("nut-xep-tkb").addEventListener("click", xepTkb);
   document.getElementById("nut-luu-tkb").addEventListener("click", luuPhuongAn);
   document.getElementById("nut-xoa-tkb").addEventListener("click", xoaTkbDaLuu);
+  document.getElementById("nut-luu-dang-hoc").addEventListener("click", luuTkbDangHoc);
   veNgayNghi();
   taiGioBan();
   taiTkbDaLuu();
@@ -485,4 +486,55 @@ function veDoiChieu(daLuu) {
     chon.tn = lopMon.find(l => l.loai === "TN")?.ma_lop || "";
   }
   veDanhSachMon();
+}
+
+
+/* ---------- Bước B: TKB kỳ đang học (tự chọn lớp, không xếp) ----------
+   Mỗi môn phải chọn lớp chính; lớp con (BT/TH) "kèm" lớp LT thì tự thêm lớp LT đó; lớp thí nghiệm thêm nếu chọn.
+   Lưu → PUT /api/tkb/dang-hoc/{kỳ của file}: lưu đè TKB kỳ đó + các môn thành "môn đang học". */
+function lopDaChon() {
+  const loi = [], lop = [];
+  for (const chon of monChon) {
+    const mon = duLieuTkb.mon[chon.ma];
+    if (!chon.lop) { loi.push(chon.ma); continue; }
+    const tim = (ma) => mon.lop.find(l => l.ma_lop === ma);
+    const chinh = tim(chon.lop);
+    const cac = [chinh];
+    if (chinh.ma_lop_kem && tim(chinh.ma_lop_kem)) cac.push(tim(chinh.ma_lop_kem));
+    if (chon.tn) cac.push(tim(chon.tn));
+    for (const l of cac) {
+      if (!lop.some(x => x.ma_lop === l.ma_lop)) {
+        lop.push({ ma_hp: chon.ma, ma_lop: l.ma_lop, loai: l.loai, buoi: l.buoi.map(b => ({ thu: b.thu,
+          bat_dau: b.bat_dau, ket_thuc: b.ket_thuc, tuan: b.tuan || "", phong: b.phong || "" })) });
+      }
+    }
+  }
+  return { loi, lop };
+}
+
+async function luuTkbDangHoc() {
+  if (!duLieuTkb?.ky) { hienThongBao(oTbTkb(), "File không ghi rõ kỳ học, không lưu được thời khóa biểu đang học"); return; }
+  if (!monChon.length) { hienThongBao(oTbTkb(), "Chưa có môn nào"); return; }
+  const { loi, lop } = lopDaChon();
+  if (loi.length) { hienThongBao(oTbTkb(), `Chọn lớp đang học cho: ${loi.join(", ")} (hoặc bỏ môn đó khỏi danh sách)`); return; }
+  const ky = duLieuTkb.ky;
+  const daCo = tkbDaLuu.some(t => t.ma_hoc_ky === ky);
+  if (daCo && !confirm(`Đã lưu thời khóa biểu ${tenHocKy(ky)}. Thay bằng các lớp đang học vừa chọn?`)) return;
+  try {
+    const kq = await goiApi(`/api/tkb/dang-hoc/${ky}`, { method: "PUT", json: { lop } });
+    hienThongBao(oTbTkb(), `Đã lưu thời khóa biểu đang học ${tenHocKy(ky)}: ${kq.dang_hoc.length} môn là môn đang học`
+      + (kq.bo_dang_hoc.length ? `; bỏ đang học: ${kq.bo_dang_hoc.join(", ")}` : "") + ". Xem ở Tổng quan.", "ok");
+    kyDaLuuDangXem = ky;
+    await taiTkbDaLuu();
+    // Kỳ của file thành kỳ hiện tại (khung "Môn đang học" ở trên), rồi tính lại lộ trình / What-if (ke-hoach.js)
+    const chonKy = document.getElementById("ky-hien-tai");
+    if ([...chonKy.options].some(o => o.value === ky) && chonKy.value !== ky) {
+      chonKy.value = ky;
+      try { localStorage.setItem(KHOA_KY_HT, ky); } catch { /* bỏ qua */ }
+    }
+    await taiFormDiem();
+    taiLaiTatCa();
+  } catch (e) {
+    hienThongBao(oTbTkb(), e.message);
+  }
 }

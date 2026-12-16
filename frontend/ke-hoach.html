@@ -24,7 +24,8 @@
         <span class="phu nho" id="goi-y-ky-ht"></span>
       </div>
       <div class="the-ten nho-hon">Môn đang học kỳ này <span class="dem" id="dem-dang-hoc"></span></div>
-      <p class="phu nho">Lộ trình bắt đầu từ kỳ sau và coi các môn này là sẽ học xong. Cuối kỳ vào
+      <p class="phu nho">Lộ trình bắt đầu từ kỳ chính ngay sau kỳ gần nhất bạn có điểm hoặc đang học (tính cả kỳ hè),
+        và coi các môn đang học là sẽ học xong. Cuối kỳ vào
         <a href="/ket-qua.html">Kết quả học tập</a> điền điểm.</p>
       <div class="cac-chip" id="cac-mon-dang-hoc"></div>
       <div class="hang-them-mon">
@@ -188,6 +189,13 @@
             <input id="tkb-o-them" class="o-tim" list="tkb-ds-co-lop" placeholder="Gõ mã môn, ví dụ ET3210" autocomplete="off">
             <datalist id="tkb-ds-co-lop"></datalist>
             <button class="nut-phu" id="tkb-nut-them">Thêm môn</button>
+          </div>
+          <!-- Bước B: đã đăng ký xong, chỉ cần ghi lại đúng lớp đang học (không xếp) -->
+          <div class="khung-dang-hoc">
+            <p class="phu nho"><b>Đã đăng ký xong kỳ này?</b> Tự chọn đúng lớp bạn đang học cho từng môn (lớp thí nghiệm nếu có)
+              rồi bấm nút dưới: lưu thành thời khóa biểu kỳ của file (hiện ở Tổng quan) và các môn này thành <b>môn đang học</b>.
+              Bỏ qua bước 3–4.</p>
+            <button class="nut-phu" id="nut-luu-dang-hoc">Lưu làm TKB đang học (không xếp)</button>
           </div>
         </section>
 

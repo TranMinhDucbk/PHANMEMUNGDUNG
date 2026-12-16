@@ -48,6 +48,26 @@
       </section>
     </div>
 
+    <!-- Bước B: thời khóa biểu kỳ đang học -->
+    <section class="the" id="khu-tkb">
+      <div class="the-dau">
+        <div>
+          <div class="the-ten" id="tq-tkb-ten">Thời khóa biểu kỳ này</div>
+          <div class="phu" id="tq-tkb-mo-ta">Đang tải…</div>
+        </div>
+        <a class="nut-phu" href="/ke-hoach.html#tkb" id="tq-tkb-nut">Nhập TKB kỳ này</a>
+      </div>
+      <div id="tq-tkb-co" hidden>
+        <div class="cuon-ngang"><div class="luoi-tuan" id="tq-tkb-luoi"></div></div>
+        <div class="cuon-ngang">
+          <table class="bang bang-lop" id="tq-tkb-bang">
+            <thead><tr><th>Môn</th><th>Lớp</th><th>Loại</th><th>Lịch</th><th>Tuần</th><th>Sĩ số</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- Chưa có điểm -->
     <section class="the trong" id="khu-trong" hidden>
       <div class="the-ten">Chưa có điểm nào</div>
@@ -62,6 +82,7 @@
 
   <script src="/js/api.js"></script>
   <script src="/js/khung.js"></script>
+  <script src="/js/tkb.js"></script>
   <script src="/js/tong-quan.js"></script>
 </body>
 </html>

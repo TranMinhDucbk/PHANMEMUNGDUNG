@@ -26,11 +26,14 @@ def _ky_hien_tai(ky_hien_tai):
 
 
 def _ky_goi_y(cac_lan_hoc, khoa, ky_hien_tai):
-    """Lộ trình bắt đầu từ kỳ chính SAU kỳ hiện tại (kỳ hiện tại đã đăng ký xong, môn của nó là "đang học").
-    Nếu sinh viên đã có lần học ở kỳ còn muộn hơn thì bắt đầu sau kỳ đó. Không bao giờ gợi ý kỳ đã qua."""
-    ky = planner.ky_chinh_sau(ky_hien_tai)
+    """Bước C (chốt 15/12): lộ trình bắt đầu từ kỳ chính NGAY SAU KỲ GẦN NHẤT CÓ ĐIỂM HOẶC ĐANG HỌC
+    (tính cả kỳ hè: có điểm hè 20253 → bắt đầu 20261), KHÔNG theo ngày hôm nay.
+    Chỉ khi chưa nhập lần học nào mới tạm theo kỳ hiện tại (theo ngày / sinh viên chọn).
+    Không sớm hơn kỳ 1 của khóa."""
     if cac_lan_hoc:
-        ky = max(ky, planner.ky_chinh_sau(max(lh["ma_hoc_ky"] for lh in cac_lan_hoc)))
+        ky = planner.ky_chinh_sau(max(lh["ma_hoc_ky"] for lh in cac_lan_hoc))
+    else:
+        ky = planner.ky_chinh_sau(ky_hien_tai)
     return max(ky, f"{khoa + 1955}1")
 
 

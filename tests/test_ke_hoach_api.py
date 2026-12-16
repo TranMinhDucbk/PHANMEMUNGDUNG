@@ -117,7 +117,7 @@ def test_lua_chon(kh):
     d = client.get("/api/ke-hoach/lua-chon", headers=sv()).json()
     assert [m["ma_mo_dun"] for m in d["mo_dun"]] == ["MD1", "MD2"]
     assert {b["ma_hp"] for b in d["bo_tro"]} == {"BT1", "BT2", "BT3"}
-    assert d["ky_bat_dau_goi_y"] > d["ky_hien_tai"]          # luôn sau kỳ hiện tại (theo ngày)
+    assert d["ky_bat_dau_goi_y"] == "20251"                  # TEST01 có điểm tới 20242 → kỳ chính sau đó
     assert (d["tc_toi_thieu_ky_chinh"], d["tc_toi_da_ky_chinh"], d["tc_toi_da_ky_he"]) == (12, 24, 8)
     assert (d["tc_toi_thieu_canh_cao"], d["tc_toi_da_canh_cao"]) == (8, 14)
 
@@ -127,21 +127,33 @@ def test_lua_chon_chua_hoc_gi_bat_dau_sau_ky_hien_tai(kh):
     assert d["ky_bat_dau_goi_y"] == "20241"                 # không sớm hơn kỳ 1 của khóa 69
 
 
-@pytest.mark.parametrize("hien_tai, goi_y", [("20261", "20262"), ("20262", "20271"), ("20263", "20271"),
-                                              ("20241", "20251")])
-def test_lua_chon_theo_ky_hien_tai(kh, hien_tai, goi_y):
-    # TEST01 có lần học tới 20242 → gợi ý = muộn hơn của (sau kỳ hiện tại, sau 20242)
+def test_lua_chon_chua_hoc_gi_theo_ky_hien_tai(kh):
+    """Chưa nhập lần học nào: chỉ khi đó mới tạm theo kỳ hiện tại."""
+    d = client.get("/api/ke-hoach/lua-chon", params={"ky_hien_tai": "20261"}, headers=sv("khac01")).json()
+    assert d["ky_bat_dau_goi_y"] == "20262"
+
+
+@pytest.mark.parametrize("hien_tai", ["20261", "20262", "20263", "20241"])
+def test_lua_chon_sau_ky_co_diem_gan_nhat(kh, hien_tai):
+    """Bước C: có điểm → bắt đầu sau kỳ có điểm gần nhất (20242 → 20251), KHÔNG phụ thuộc kỳ hiện tại / ngày."""
     d = client.get("/api/ke-hoach/lua-chon", params={"ky_hien_tai": hien_tai}, headers=sv()).json()
-    assert d["ky_hien_tai"] == hien_tai and d["ky_bat_dau_goi_y"] == goi_y
+    assert d["ky_hien_tai"] == hien_tai and d["ky_bat_dau_goi_y"] == "20251"
+
+
+@pytest.mark.parametrize("ky_cuoi, goi_y", [("20253", "20261"), ("20252", "20261"), ("20261", "20262")])
+def test_ky_goi_y_tinh_ca_ky_he(ky_cuoi, goi_y):
+    lan = [{"ma_hp": "A1", "ma_hoc_ky": "20241", "diem": 8.0}, {"ma_hp": "A2", "ma_hoc_ky": ky_cuoi, "diem": None}]
+    assert ke_hoach_service._ky_goi_y(lan, 69, "20291") == goi_y        # kỳ hiện tại xa hơn cũng không ảnh hưởng
 
 
 def test_lua_chon_ky_hien_tai_sai_422(kh):
     assert client.get("/api/ke-hoach/lua-chon", params={"ky_hien_tai": "2026"}, headers=sv()).status_code == 422
 
 
-def test_xem_bat_dau_sau_ky_hien_tai(kh):
+def test_xem_bat_dau_sau_ky_co_diem_khong_theo_ky_hien_tai(kh):
+    """Bước C: TEST01 có điểm tới 20242 → lộ trình từ 20251 dù kỳ hiện tại là 20261."""
     d = client.post("/api/ke-hoach/xem", json={**VAO, "ky_hien_tai": "20261"}, headers=sv()).json()
-    assert d["cac_ky"][0]["ma_hoc_ky"] >= "20262"
+    assert d["cac_ky"][0]["ma_hoc_ky"] == "20251"
 
 
 # ---------- xem trước ----------

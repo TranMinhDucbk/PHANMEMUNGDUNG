@@ -98,3 +98,20 @@ if __name__ == "__main__":
         print("--- Thang điểm ---")
         for td in lay_thang_diem(conn, mssv):
             print(td)
+
+
+def them_dang_hoc(conn, mssv, ma_hp, ma_hoc_ky):
+    """Bước B: đánh dấu đang học (lần học chưa có điểm). Đã có lần học kỳ đó (kể cả đã có điểm) → giữ nguyên."""
+    conn.execute(
+        """INSERT INTO ket_qua (mssv, ma_hp, ma_hoc_ky, diem_he_10) VALUES (%s, %s, %s, NULL)
+           ON CONFLICT (mssv, ma_hp, ma_hoc_ky) DO NOTHING""",
+        (mssv, ma_hp, ma_hoc_ky),
+    )
+
+
+def bo_dang_hoc(conn, mssv, ma_hp, ma_hoc_ky):
+    """Bước B: bỏ đánh dấu đang học — CHỈ xóa lần học chưa có điểm, không bao giờ xóa điểm đã nhập."""
+    return conn.execute(
+        "DELETE FROM ket_qua WHERE mssv = %s AND ma_hp = %s AND ma_hoc_ky = %s AND diem_he_10 IS NULL",
+        (mssv, ma_hp, ma_hoc_ky),
+    ).rowcount

@@ -322,3 +322,54 @@ def test_xep_lop_tn_mon_khac_422(tk):
     mon["MI1111"]["lop"].append({**tn_khac, "loai": "TN"})
     r = client.post("/api/tkb/xep", json={"mon_tkb": mon, "danh_sach_mon": ["MI1111"]}, headers=sv())
     assert r.status_code == 422 and "không phải lớp của môn này" in r.text
+
+
+# ---------- Bước B: TKB kỳ đang học (tự chọn lớp, không xếp) ----------
+@pytest.fixture
+def dh(tk, monkeypatch):
+    """Bảng ket_qua giả: {(mssv, ma_hp, ky): điểm}. TEST01 đã có MI1111 20252 = 8,0 và ET2021 20252 đang học."""
+    kq = {("TEST01", "MI1111", "20252"): 8.0, ("TEST01", "ET2021", "20252"): None}
+    monkeypatch.setattr(ket_qua_repo, "them_dang_hoc", lambda c, mssv, ma, ky: kq.setdefault((mssv, ma, ky), None))
+
+    def bo(c, mssv, ma, ky):
+        if (mssv, ma, ky) in kq and kq[(mssv, ma, ky)] is None:
+            del kq[(mssv, ma, ky)]
+            return 1
+        return 0
+    monkeypatch.setattr(ket_qua_repo, "bo_dang_hoc", bo)
+    return kq
+
+
+def _lop(*ma):
+    return [{"ma_hp": m, "ma_lop": f"L{m}", "loai": "LT", "buoi": [{"thu": 2, "bat_dau": 405, "ket_thuc": 525}]} for m in ma]
+
+
+def test_dang_hoc_luu_tkb_va_them_mon_dang_hoc(dh):
+    r = client.put("/api/tkb/dang-hoc/20252", json={"lop": _lop("ET3210", "MI1111")}, headers=sv())
+    assert r.status_code == 200
+    d = r.json()
+    assert d["dang_hoc"] == ["ET3210", "MI1111"] and d["bo_dang_hoc"] == []
+    assert dh[("TEST01", "ET3210", "20252")] is None                # thành môn đang học
+    assert dh[("TEST01", "MI1111", "20252")] == 8.0                 # đã có điểm: giữ nguyên, không xóa điểm
+    assert dh[("TEST01", "ET2021", "20252")] is None                # đang học thêm tay (không trong TKB cũ): giữ
+    assert [t["ma_hoc_ky"] for t in client.get("/api/tkb/da-luu", headers=sv()).json()] == ["20252"]
+
+
+def test_dang_hoc_luu_lai_bo_mon_khong_con(dh):
+    client.put("/api/tkb/dang-hoc/20252", json={"lop": _lop("ET3210", "ET2021")}, headers=sv())
+    d = client.put("/api/tkb/dang-hoc/20252", json={"lop": _lop("ET3210")}, headers=sv()).json()
+    assert d["bo_dang_hoc"] == ["ET2021"] and ("TEST01", "ET2021", "20252") not in dh
+    assert ("TEST01", "ET3210", "20252") in dh
+
+
+def test_dang_hoc_mon_ngoai_ctdt_400_khong_doi_gi(dh):
+    truoc = dict(dh)
+    r = client.put("/api/tkb/dang-hoc/20252", json={"lop": _lop("XX9999")}, headers=sv())
+    assert r.status_code == 400 and dh == truoc
+
+
+def test_dang_hoc_quyen(dh):
+    assert client.put("/api/tkb/dang-hoc/20252", json={"lop": _lop("ET3210")}).status_code == 401
+    assert client.put("/api/tkb/dang-hoc/20252", json={"lop": _lop("ET3210")},
+                      headers=header("admin", "admin12345")).status_code == 403
+    assert client.put("/api/tkb/dang-hoc/2025", json={"lop": _lop("ET3210")}, headers=sv()).status_code == 422

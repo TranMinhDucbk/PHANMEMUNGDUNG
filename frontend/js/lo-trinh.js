@@ -97,7 +97,7 @@ function veTuyChon() {
   });
 }
 
-/* Kỳ bắt đầu: kỳ gợi ý (kỳ chính sau kỳ hiện tại) + 5 kỳ chính sau đó */
+/* Kỳ bắt đầu: kỳ gợi ý (kỳ chính sau kỳ gần nhất có điểm / đang học — bước C) + 5 kỳ chính sau đó */
 function veKyBatDau() {
   const chonKy = document.getElementById("lt-bat-dau");
   chonKy.replaceChildren();
