@@ -35,6 +35,25 @@
       </section>
     </div>
 
+    <!-- Chặng 6 bước 6d: mô hình ML -->
+    <section class="the" id="khung-ml">
+      <div class="the-dau">
+        <div>
+          <div class="the-ten">Mô hình học máy</div>
+          <div class="phu" id="ml-du-lieu"></div>
+        </div>
+        <button class="nut-chinh" id="nut-train-lai">Train lại</button>
+      </div>
+      <p class="phu nho">Train lại = phân cụm độ khó (K-Means) + hồi quy dự đoán điểm trên dữ liệu đang có
+        (600 sinh viên GIẢ LẬP + điểm sinh viên thật đã nhập). Không sinh lại dữ liệu giả lập. Chạy nền, có thể mất vài phút trên máy chủ miễn phí.</p>
+      <div id="ml-trang-thai" class="thong-bao"></div>
+      <div class="luoi-danh-gia" id="ml-cac-mo-hinh"></div>
+      <details class="so-sanh" id="ml-nhat-ky-khung" hidden>
+        <summary>Nhật ký lần train gần nhất</summary>
+        <pre class="nhat-ky" id="ml-nhat-ky"></pre>
+      </details>
+    </section>
+
     <section class="the">
       <div class="the-dau">
         <div class="the-ten">Tài khoản</div>

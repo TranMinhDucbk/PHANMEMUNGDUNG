@@ -273,6 +273,21 @@ async function phanTich() {
   }
 }
 
+/* Chặng 6 bước 6c: xác suất đạt CPA mục tiêu theo mô hình (Monte Carlo trên điểm dự báo). */
+function veKhaNangMl(d) {
+  const khung = document.getElementById("kha-nang-ml");
+  const kn = d.kha_nang_ml;
+  khung.hidden = !kn;
+  if (!kn) return;
+  document.getElementById("kn-muc").textContent = dinhDang(d.cpa_muc_tieu);
+  document.getElementById("kn-xs").textContent = `${kn.xac_suat}%`;
+  const muc = kn.xac_suat >= 70 ? "khá chắc" : kn.xac_suat >= 30 ? "có thể, cần cố gắng" : "khó";
+  document.getElementById("kn-mo-ta").textContent =
+    `Đánh giá: ${muc}. Nếu học tiếp các môn còn lại như dự báo (không học cải thiện), CPA khi ra trường dự kiến `
+    + `${dinhDang(kn.cpa_du_kien)}, 80% khả năng trong khoảng ${dinhDang(kn.cpa_thap)}–${dinhDang(kn.cpa_cao)}. `
+    + "Mô hình học trên dữ liệu GIẢ LẬP, chỉ để tham khảo." + (kn.sai_so_do_that ? "" : " (Ước lượng tạm: admin cần bấm Train lại.)");
+}
+
 function veKetQua(d) {
   const ht = d.hoc_tiep, ct = d.cai_thien;
   veKyToi(d.ke_hoach_ky_toi, d.diem_chu_toi_da);
@@ -290,6 +305,8 @@ function veKetQua(d) {
   canhBao.textContent = d.bi_ha
     ? `Đã có ${d.tc_bi_f} tín chỉ từng bị F (quá 5% tổng tín chỉ): khi tốt nghiệp xếp loại bị hạ một bậc so với CPA.`
     : "";
+
+  veKhaNangMl(d);
 
   // Cách 1
   const oTb = document.getElementById("tb-can");

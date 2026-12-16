@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from backend.core.phan_quyen import yeu_cau_admin
 from backend.schemas.quan_tri import DoiTrangThaiVao, TaiKhoanQuanTriRa, TaoTaiKhoanVao
-from backend.services import quan_tri_service
+from backend.services import ml_service, quan_tri_service
 
 # dependencies=[...] ở cấp router: áp cho mọi API bên dưới, không sợ quên ở API nào
 router = APIRouter(prefix="/api/admin", tags=["Quản trị"], dependencies=[Depends(yeu_cau_admin)])
@@ -39,3 +39,18 @@ def doi_trang_thai(ma_tai_khoan: int, du_lieu: DoiTrangThaiVao, admin=Depends(ye
 def thong_ke():
     """Số liệu tổng hợp, không kèm tên. Nhóm dưới ngưỡng ẩn danh thì không hiện."""
     return quan_tri_service.thong_ke()
+
+
+@router.get("/ml")
+def thong_tin_ml():
+    """Chặng 6 bước 6d: các mô hình đã train (chỉ số MAE / silhouette…), dữ liệu huấn luyện, trạng thái train lại."""
+    return ml_service.thong_tin()
+
+
+@router.post("/ml/train-lai", status_code=status.HTTP_202_ACCEPTED)
+def train_lai():
+    """Train lại K-Means + hồi quy trên dữ liệu đang có (chạy nền; xem tiến độ ở GET /api/admin/ml)."""
+    try:
+        return ml_service.train_lai()
+    except ml_service.DangChay as loi:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(loi))

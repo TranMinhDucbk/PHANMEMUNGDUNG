@@ -443,3 +443,15 @@ details.so-sanh summary { cursor: pointer; color: var(--do); font-weight: 650; }
 .bang-du-bao .trang-thai { margin-left: 6px; }
 .bang-du-bao tr.nguy-co td { background: #fdf0f0; }
 .bang-du-bao tr.nguy-co td:nth-child(5) { color: #b3261e; font-weight: 700; }
+
+/* Khả thi (chặng 6 bước 6c) */
+.nhan-cpa-nam { display: block; margin-top: 10px; }
+.o-cpa-nho { width: 110px; }
+.goi-y-nam .kha-thi-dong { flex-basis: 100%; margin: 0; }
+.goi-y-nam .kha-thi-dong b { font-weight: 800; }
+.goi-y-nam .kha-thi-dong.nho { font-size: 12px; opacity: .9; }
+.kha-nang-ml .so-lon { color: var(--do, #b3261e); }
+
+/* Quản trị mô hình ML (chặng 6 bước 6d) */
+.the-mo-hinh { margin-top: 12px; }
+.nhat-ky { white-space: pre-wrap; font-size: 12px; background: #f7f7f9; border-radius: 8px; padding: 10px; max-height: 320px; overflow: auto; }

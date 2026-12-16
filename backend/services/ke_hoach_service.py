@@ -3,7 +3,7 @@ from datetime import date
 
 from backend.core.database import get_connection
 from backend.repositories import ctdt_repo, ke_hoach_repo, ket_qua_repo, mo_hinh_repo
-from backend.services import do_kho_ky, planner
+from backend.services import do_kho_ky, du_bao_service, kha_thi, planner
 
 SO_KE_HOACH_TOI_DA = 10        # mỗi sinh viên lưu tối đa 10 kế hoạch
 
@@ -105,10 +105,22 @@ def _lap(conn, mssv, v):
 
 
 def goi_y_so_nam(mssv, v):
-    """Muốn tốt nghiệp sau v.so_nam năm (tính từ nhập học): có kịp không, nên học bao nhiêu TC mỗi kỳ."""
+    """Muốn tốt nghiệp sau v.so_nam năm (tính từ nhập học): có kịp không, nên học bao nhiêu TC mỗi kỳ.
+    Bước 6c: thêm "kha_thi_tong" = đủ tín chỉ VÀ (nếu có v.cpa_muc_tieu) đạt được CPA trong số năm đó;
+    không được thì số năm tối thiểu; kèm xác suất đạt CPA theo mô hình ML (nếu đã train)."""
     with get_connection() as conn:
         lap, khoa = _chuan_bi(conn, mssv, v)
-    return planner.goi_y_so_nam(v.so_nam, khoa, lambda kb, tc, he: lap(kb, tc, he), v.kich_ban, v.tc_ky_he)
+        ket_qua = ket_qua_repo.lay_ket_qua(conn, mssv)
+        thang_diem = ket_qua_repo.lay_thang_diem(conn, mssv)
+        tong_tc = ctdt_repo.lay_quy_che(conn, mssv)["tong_tc"]
+        ml = (du_bao_service.kha_nang_dat(conn, mssv, v.cpa_muc_tieu, v.ma_mo_dun)
+              if v.cpa_muc_tieu is not None else None)
+    kq = planner.goi_y_so_nam(v.so_nam, khoa, lambda kb, tc, he: lap(kb, tc, he), v.kich_ban, v.tc_ky_he)
+    som_nhat = lap("ra_truong_som", planner.TC_TOI_DA_KY_CHINH, planner.TC_TOI_DA_KY_HE)
+    tong = kha_thi.danh_gia(v.so_nam, khoa, kq, som_nhat, ket_qua, thang_diem, tong_tc, v.cpa_muc_tieu)
+    if tong["cpa"] is not None:
+        tong["cpa"]["ml"] = ml
+    return {**kq, "kha_thi_tong": tong}
 
 
 def xem_truoc(mssv, v):

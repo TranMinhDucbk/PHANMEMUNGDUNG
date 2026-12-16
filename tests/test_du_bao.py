@@ -22,17 +22,21 @@ QUY_CHE = {"tong_tc": 22, "nguong_pct": 5.0, "bang_xep_loai": [
 DO_KHO = {"A3": {"muc": 5, "do_tin_cay": "cao"}, "A4": {"muc": 2, "do_tin_cay": "thap"}}
 
 
-def mo_hinh(chan=0.0, he_so_tb=1.0, he_so_kho=0.0, mae=0.5):
-    """Mô hình giả: điểm = chan + he_so_tb × diem_tb_truoc + he_so_kho × muc_do_kho."""
-    ts = {"loai": "linear_regression", "dac_trung": DAC_TRUNG, "chan": chan, "chi_so": {"mae": mae, "rmse": mae}}
+def mo_hinh(chan=0.0, he_so_tb=1.0, he_so_kho=0.0, mae=0.5, lech=(0.0, 0.0)):
+    """Mô hình giả: điểm = chan + he_so_tb × diem_tb_truoc + he_so_kho × muc_do_kho.
+    lech = (lệch chung sinh viên, lệch riêng môn) cho mô phỏng; None = mô hình cũ chưa có 2 số này."""
+    chi_so = {"mae": mae, "rmse": mae}
+    if lech is not None:
+        chi_so.update(do_lech_sv=lech[0], do_lech_mon=lech[1])
+    ts = {"loai": "linear_regression", "dac_trung": DAC_TRUNG, "chan": chan, "chi_so": chi_so}
     ts.update({c: 0.0 for c in DAC_TRUNG})
     ts["diem_tb_truoc"], ts["muc_do_kho"] = he_so_tb, he_so_kho
     return {"thuat_toan": "Linear Regression", "ngay_huan_luyen": None, "tham_so": ts}
 
 
-def tinh(ket_qua, mh=None, mo_dun=frozenset(), dang_hoc=frozenset()):
+def tinh(ket_qua, mh=None, mo_dun=frozenset(), dang_hoc=frozenset(), cpa_muc_tieu=None):
     return du_bao.du_bao(ket_qua, THANG_DIEM, CTDT, KHOI, [], DO_KHO, set(mo_dun), set(dang_hoc),
-                         mh or mo_hinh(), QUY_CHE)
+                         mh or mo_hinh(), QUY_CHE, cpa_muc_tieu)
 
 
 def test_chua_co_mo_hinh():
@@ -81,10 +85,9 @@ def test_nguy_co_khi_can_duoi_duoi_nguong_qua():
 
 
 def test_cpa_du_kien_va_kich_ban():
-    """Điểm dự báo 8,0 (B+ = 3,5) cho mọi môn còn lại; A1 = 8,0 → CPA dự kiến 3,5. Chưa chọn mô đun → thiếu TC."""
-    r = tinh([kq("A1", "20241", 8.0, 4)], mh=mo_hinh(mae=0.6))
-    assert r["cpa_hien_tai"] == 3.5 and r["cpa_du_kien"] == 3.5
-    assert r["cpa_thap"] < r["cpa_du_kien"] < r["cpa_cao"]
+    """Điểm dự báo 8,2 (B+ = 3,5) cho mọi môn còn lại; A1 = 8,2 → CPA dự kiến 3,5. Chưa chọn mô đun → thiếu TC."""
+    r = tinh([kq("A1", "20241", 8.2, 4)], mh=mo_hinh(mae=0.6))          # sai số 0 → mô phỏng không đổi
+    assert r["cpa_hien_tai"] == 3.5 and r["cpa_du_kien"] == r["cpa_thap"] == r["cpa_cao"] == 3.5
     assert r["xep_loai_du_kien"] == "Giỏi"
     assert r["tc_tich_luy_du_kien"] == 14 and r["tc_con_thieu"] == 8 and r["chua_chon_mo_dun"]
     assert "GIẢ LẬP" in r["mo_hinh"]["ghi_chu"] and r["mo_hinh"]["mae"] == 0.6
@@ -124,3 +127,37 @@ def test_api_sinh_vien(api):
 def test_api_chua_co_mo_hinh(api, monkeypatch):
     monkeypatch.setattr(mo_hinh_repo, "lay_mo_hinh", lambda c: None)
     assert client.get("/api/du-bao", headers=header("test01", "matkhau123")).json() == {"co_mo_hinh": False}
+
+
+# ---------- Mô phỏng CPA + xác suất đạt (bước 6c) ----------
+def test_mo_phong_co_sai_so_thi_co_khoang():
+    r = tinh([kq("A1", "20241", 7.7, 4)], mh=mo_hinh(mae=0.6, lech=(0.2, 0.8)), cpa_muc_tieu=3.0)
+    assert r["cpa_thap"] < r["cpa_du_kien"] < r["cpa_cao"]
+    assert 0 < r["xac_suat_dat"] < 100 and r["mo_hinh"]["sai_so_do_that"]
+
+
+def test_xac_suat_giam_khi_muc_tieu_tang():
+    mh = mo_hinh(mae=0.6, lech=(0.2, 0.8))
+    p = [tinh([kq("A1", "20241", 7.7, 4)], mh=mh, cpa_muc_tieu=t)["xac_suat_dat"] for t in (2.0, 3.0, 3.9)]
+    assert p[0] == 100 and p[0] >= p[1] >= p[2] and p[2] == 0
+
+
+def test_mo_phong_lap_lai_duoc():
+    mh = mo_hinh(mae=0.6, lech=(0.2, 0.8))
+    assert tinh([kq("A1", "20241", 7.7, 4)], mh=mh, cpa_muc_tieu=3.0) == tinh([kq("A1", "20241", 7.7, 4)], mh=mh, cpa_muc_tieu=3.0)
+
+
+def test_mo_hinh_cu_chua_co_do_lech_dung_rmse():
+    r = tinh([kq("A1", "20241", 7.7, 4)], mh=mo_hinh(mae=0.6, lech=None), cpa_muc_tieu=3.0)
+    assert not r["mo_hinh"]["sai_so_do_that"] and r["cpa_thap"] < r["cpa_cao"]
+
+
+def test_tach_sai_so():
+    """Sai số = lệch chung mỗi sinh viên (±1) + nhiễu riêng nhỏ → tách ra lệch_sv ≈ 1, lệch_môn nhỏ."""
+    import numpy as np
+    from ml.du_doan_diem import tach_sai_so
+    rng = np.random.default_rng(1)
+    nhom = np.repeat(np.arange(200), 30)
+    sai = np.repeat(rng.normal(0, 1.0, 200), 30) + rng.normal(0, 0.3, 6000)
+    t = tach_sai_so(sai, nhom)
+    assert abs(t["do_lech_sv"] - 1.0) < 0.15 and abs(t["do_lech_mon"] - 0.3) < 0.05

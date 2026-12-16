@@ -32,3 +32,24 @@ def lay_khoi_mon(conn, mssv):
            WHERE sv.mssv = %s""", (mssv,)
     ).fetchall()
     return {r[0]: r[1] or "KHAC" for r in rows}
+
+
+def lay_cac_mo_hinh(conn):
+    """Mọi mô hình đã lưu (trang quản trị, bước 6d)."""
+    rows = conn.execute(
+        "SELECT ma_mo_hinh, loai, thuat_toan, ngay_huan_luyen, chi_so_danh_gia, tham_so FROM mo_hinh_ml ORDER BY ma_mo_hinh"
+    ).fetchall()
+    return [{"ma_mo_hinh": r[0], "loai": r[1], "thuat_toan": r[2], "ngay_huan_luyen": r[3],
+             "chi_so_danh_gia": r[4], "tham_so": r[5] or {}} for r in rows]
+
+
+def dem_du_lieu(conn):
+    """Dữ liệu huấn luyện đang có: số sinh viên / lần học có điểm, tách giả lập và thật."""
+    r = conn.execute(
+        """SELECT count(DISTINCT k.mssv) FILTER (WHERE sv.la_du_lieu_gia AND sv.mssv LIKE 'GL%%'),
+                  count(DISTINCT k.mssv) FILTER (WHERE NOT (sv.la_du_lieu_gia AND sv.mssv LIKE 'GL%%')),
+                  count(*) FILTER (WHERE sv.la_du_lieu_gia AND sv.mssv LIKE 'GL%%'),
+                  count(*) FILTER (WHERE NOT (sv.la_du_lieu_gia AND sv.mssv LIKE 'GL%%'))
+           FROM ket_qua k JOIN sinh_vien sv ON sv.mssv = k.mssv WHERE k.diem_he_10 IS NOT NULL"""
+    ).fetchone()
+    return {"sv_gia_lap": r[0], "sv_that": r[1], "lan_hoc_gia_lap": r[2], "lan_hoc_that": r[3]}

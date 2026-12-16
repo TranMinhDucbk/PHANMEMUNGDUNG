@@ -139,7 +139,7 @@ def luu(conn, kq):
     conn.execute(
         """INSERT INTO mo_hinh_ml (ma_mo_hinh, loai, thuat_toan, chi_so_danh_gia, tham_so)
            VALUES (%s, 'phan_cum_do_kho', 'KMeans(k=5) tren 3 dac trung chuan hoa', %s, %s)
-           ON CONFLICT (ma_mo_hinh) DO UPDATE SET ngay_huan_luyen = now(),
+           ON CONFLICT (ma_mo_hinh) DO UPDATE SET ngay_huan_luyen = now(), thuat_toan = EXCLUDED.thuat_toan,
                chi_so_danh_gia = EXCLUDED.chi_so_danh_gia, tham_so = EXCLUDED.tham_so""",
         (MA_MO_HINH, chi_so[:200], json.dumps({"dac_trung": DAC_TRUNG, "cum": kq["cum"],
                                                "silhouette": kq["silhouette"], "khao_sat": kq.get("khao_sat")})))

@@ -60,7 +60,9 @@ function veDuBao(kq) {
     luuY.push(`Còn ${kq.tc_con_thieu} tín chỉ chưa dự báo được (môn tự chọn chưa biết học môn nào`
       + (kq.chua_chon_mo_dun ? ", chưa chọn mô đun ở tab Lộ trình" : "") + ").");
   }
-  luuY.push("Kịch bản xấu / tốt: mọi môn cùng lệch xuống / lên một khoảng bằng sai số trung bình.");
+  luuY.push("CPA dự kiến và khoảng 80% lấy từ 2.000 lần mô phỏng điểm các môn còn lại quanh điểm dự báo"
+    + " (sai số đo trên sinh viên không có trong dữ liệu học).");
+  if (!kq.mo_hinh.sai_so_do_that) luuY.push("Ước lượng tạm: admin cần bấm Train lại.");
   document.getElementById("db-luu-y").textContent = luuY.join(" ");
 
   const than = document.querySelector("#bang-du-bao tbody");

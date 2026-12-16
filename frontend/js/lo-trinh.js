@@ -87,6 +87,14 @@ function veTuyChon() {
   });
   document.getElementById("nut-luu-lo-trinh").addEventListener("click", luuLoTrinh);
   document.getElementById("nut-ap-dung-nam").addEventListener("click", apDungGoiYNam);
+  document.getElementById("nut-tang-nam").addEventListener("click", () => {
+    const t = goiYNam && goiYNam.kha_thi_tong.so_nam_toi_thieu;
+    const chon = document.getElementById("lt-so-nam");
+    if (!t) return;
+    if (![...chon.options].some(o => Number(o.value) === t)) chon.add(new Option(`${String(t).replace(".", ",")} năm`, t));
+    chon.value = String(t);
+    xemLoTrinh();
+  });
 }
 
 /* Kỳ bắt đầu: kỳ gợi ý (kỳ chính sau kỳ hiện tại) + 5 kỳ chính sau đó */
@@ -173,7 +181,14 @@ async function goiYSoNam(than) {
   }
   const soLan = ++lanGoiNam;
   try {
-    const d = await goiApi("/api/ke-hoach/goi-y-so-nam", { method: "POST", json: { ...than, so_nam: Number(soNam) } });
+    const cpaO = document.getElementById("lt-cpa-muc-tieu").value;
+    const cpa = cpaO === "" ? null : Number(cpaO.replace(",", "."));
+    if (cpa !== null && !(cpa >= 0 && cpa <= 4)) {
+      hienThongBao(tbLoTrinh, "CPA mục tiêu phải từ 0 đến 4");
+      return;
+    }
+    const d = await goiApi("/api/ke-hoach/goi-y-so-nam", { method: "POST",
+      json: { ...than, so_nam: Number(soNam), cpa_muc_tieu: cpa } });
     if (soLan !== lanGoiNam) return;
     goiYNam = d;
     const nam = (x) => String(x).replace(".", ",");
@@ -190,7 +205,8 @@ async function goiYSoNam(than) {
         + `(${nam(d.so_nam_thuc_te)} năm) khi học 24 TC mỗi kỳ, ra trường sớm, học hè 8 TC.`;
     }
     document.getElementById("goi-y-nam-chu").textContent = chu;
-    khung.className = "goi-y-nam " + (d.kha_thi ? "ok" : "loi");
+    veKhaThi(d, nam);
+    khung.className = "goi-y-nam " + (d.kha_thi_tong.kha_thi ? "ok" : "loi");
     // Đang dùng đúng cách đó rồi thì ẩn nút Áp dụng
     const dangDung = d.tc_moi_ky === than.tc_moi_ky && d.tc_ky_he === than.tc_ky_he && d.kich_ban === than.kich_ban;
     const nut = document.getElementById("nut-ap-dung-nam");
@@ -199,6 +215,46 @@ async function goiYSoNam(than) {
     khung.hidden = false;
   } catch (loi) {
     if (soLan === lanGoiNam) hienThongBao(tbLoTrinh, loi.message);
+  }
+}
+
+/* Chặng 6 bước 6c: gộp "đủ tín chỉ" + "đạt CPA" → Khả thi / Bất khả thi, số năm tối thiểu, xác suất ML. */
+function veKhaThi(d, nam) {
+  const t = d.kha_thi_tong, c = t.cpa;
+  const dong = document.getElementById("goi-y-nam-tong");
+  const nut = document.getElementById("nut-tang-nam");
+  const dongMl = document.getElementById("goi-y-nam-ml");
+  nut.hidden = true;
+  dongMl.hidden = true;
+  if (!c) {                    // không đặt CPA mục tiêu: dòng trên (số năm) đã đủ
+    dong.hidden = true;
+    return;
+  }
+  const muc = c.cpa_muc_tieu.toFixed(2);
+  let chu;
+  if (t.kha_thi) {
+    chu = `✓ <b>Khả thi</b>: CPA ${muc} trong ${nam(d.so_nam)} năm`
+      + (c.can_hoc_lai ? ` — cần học cải thiện ít nhất ${c.tc_hoc_lai} TC (${c.mon_hoc_lai.map(m => m.ma_hp).join(", ")}) và các môn còn lại gần như toàn A.`
+                       : ".");
+  } else if (t.ly_do.includes("cpa_khong_the")) {
+    chu = `✗ <b>Bất khả thi</b>: CPA ${muc} không đạt được dù mọi môn còn lại đạt A và học cải thiện hết `
+      + `(cao nhất ${c.cpa_toi_da.toFixed(2)}). Tăng số năm cũng không giúp được — hãy hạ mục tiêu.`;
+  } else {
+    const lyDo = [];
+    if (t.ly_do.includes("khong_du_tin_chi")) lyDo.push("không học kịp đủ tín chỉ");
+    if (t.ly_do.includes("cpa_can_them_thoi_gian")) lyDo.push(`phải học cải thiện thêm ${c.tc_hoc_lai} TC`);
+    chu = `✗ <b>Bất khả thi trong ${nam(d.so_nam)} năm</b> (${lyDo.join(", ")}). `
+      + `<b>Cần tăng số năm: ít nhất ${nam(t.so_nam_toi_thieu)} năm.</b>`;
+    nut.textContent = `Đổi thành ${nam(t.so_nam_toi_thieu)} năm`;
+    nut.hidden = false;
+  }
+  dong.innerHTML = chu;            // chỉ ghép số và mã môn từ máy chủ (không có chữ người dùng nhập)
+  dong.hidden = false;
+  if (c.ml) {
+    dongMl.textContent = `Mô hình dự báo (dữ liệu GIẢ LẬP): nếu học tiếp như dự báo, khả năng đạt CPA ${muc} là `
+      + `${c.ml.xac_suat}% (CPA dự kiến ${c.ml.cpa_du_kien.toFixed(2)}, khoảng 80%: ${c.ml.cpa_thap.toFixed(2)}–${c.ml.cpa_cao.toFixed(2)}).`
+      + (c.ml.sai_so_do_that ? "" : " Ước lượng tạm: admin cần bấm Train lại.");
+    dongMl.hidden = false;
   }
 }
 

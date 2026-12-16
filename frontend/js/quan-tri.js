@@ -1,12 +1,12 @@
 /* Trang quản trị: thẻ số liệu, phân bố CPA, thống kê môn (đều tổng hợp, không kèm tên),
-   danh sách tài khoản + khóa/mở + tạo tài khoản. Chỉ admin (sinh viên vào sẽ bị chuyển về Tổng quan). */
+   danh sách tài khoản + khóa/mở + tạo tài khoản; mô hình ML + nút Train lại (chặng 6 bước 6d). Chỉ admin (sinh viên vào sẽ bị chuyển về Tổng quan). */
 const oThongBao = document.getElementById("thong-bao");
 let toi = null;
 
 (async () => {
   try {
     toi = await veKhung("quan-tri", "admin");
-    await Promise.all([taiThongKe(), taiTaiKhoan()]);
+    await Promise.all([taiThongKe(), taiTaiKhoan(), taiMl()]);
   } catch (loi) {
     hienThongBao(oThongBao, loi.message);
   }
@@ -175,5 +175,96 @@ formTao.addEventListener("submit", async (e) => {
     hienThongBao(oTaoThongBao, loi.message);
   } finally {
     nut.disabled = false;
+  }
+});
+
+
+// ---------- Mô hình ML (chặng 6 bước 6d) ----------
+let henMl = null;
+const TEN_MUC_ML = { 1: "Rất dễ", 2: "Dễ", 3: "Vừa", 4: "Khó", 5: "Rất khó" };
+
+function ngayGio(x) {
+  return x ? new Date(x).toLocaleString("vi-VN") : "—";
+}
+
+function theMoHinh(mh) {
+  const the = document.createElement("section");
+  the.className = "the the-mo-hinh";
+  const ten = document.createElement("div");
+  ten.className = "the-ten";
+  ten.textContent = mh.loai === "du_doan_diem" ? "Dự đoán điểm (hồi quy)" : "Độ khó môn (phân cụm)";
+  const phu = document.createElement("div");
+  phu.className = "phu";
+  phu.textContent = `${mh.thuat_toan} · train lúc ${ngayGio(mh.ngay_huan_luyen)}`;
+  const bang = document.createElement("table");
+  bang.className = "bang";
+  const dong = (a, b) => { const r = bang.insertRow(); r.insertCell().textContent = a; r.insertCell().textContent = b ?? "—"; };
+  const cs = mh.chi_so;
+  if (mh.loai === "du_doan_diem") {
+    dong("MAE (sai số tuyệt đối TB, điểm hệ 10)", cs.mae);
+    dong("RMSE", cs.rmse);
+    dong("Lệch chung mỗi sinh viên", cs.do_lech_sv);
+    dong("Lệch riêng mỗi môn", cs.do_lech_mon);
+    for (const [k, v] of Object.entries(mh.he_so || {})) dong(`Hệ số ${k}`, v);
+  } else {
+    dong("Silhouette (−1…1, cao = cụm tách rõ)", cs.silhouette);
+    dong("Spearman so với khảo sát", cs.spearman_khao_sat);
+    for (const c of mh.cum || []) {
+      dong(`Mức ${c.muc} ${TEN_MUC_ML[c.muc]}`, `${c.so_mon} môn · điểm TB ${c.diem_tb.toFixed(2)} · A ${(100 * c.ti_le_a).toFixed(0)}%`);
+    }
+  }
+  the.append(ten, phu, bang);
+  return the;
+}
+
+async function taiMl() {
+  let d;
+  try {
+    d = await goiApi("/api/admin/ml");
+  } catch (loi) {
+    hienThongBao(document.getElementById("ml-trang-thai"), loi.message);
+    return;
+  }
+  const dl = d.du_lieu;
+  document.getElementById("ml-du-lieu").textContent =
+    `Dữ liệu: ${dl.sv_gia_lap} sinh viên GIẢ LẬP (${dl.lan_hoc_gia_lap} điểm) + ${dl.sv_that} sinh viên thật (${dl.lan_hoc_that} điểm).`;
+  const luoi = document.getElementById("ml-cac-mo-hinh");
+  luoi.replaceChildren(...d.mo_hinh.map(theMoHinh));
+  if (!d.mo_hinh.length) {
+    const p = document.createElement("p");
+    p.className = "phu";
+    p.textContent = "Chưa có mô hình nào. Bấm Train lại (cần có dữ liệu điểm trong database).";
+    luoi.appendChild(p);
+  }
+  veTrangThaiMl(d.trang_thai);
+}
+
+function veTrangThaiMl(tt) {
+  const o = document.getElementById("ml-trang-thai");
+  const nut = document.getElementById("nut-train-lai");
+  nut.disabled = tt.dang_chay;
+  nut.textContent = tt.dang_chay ? "Đang train…" : "Train lại";
+  if (tt.dang_chay) {
+    hienThongBao(o, `Đang train lại (bắt đầu ${ngayGio(tt.bat_dau)})…`, "ok");
+  } else if (tt.loi) {
+    hienThongBao(o, `Train lại lỗi, giữ mô hình cũ: ${tt.loi}`);
+  } else if (tt.ket_thuc) {
+    hienThongBao(o, `Đã train lại xong trong ${tt.giay} giây (${ngayGio(tt.ket_thuc)}).`, "ok");
+  } else {
+    anThongBao(o);
+  }
+  const khung = document.getElementById("ml-nhat-ky-khung");
+  khung.hidden = !tt.nhat_ky.length;
+  document.getElementById("ml-nhat-ky").textContent = tt.nhat_ky.join("\n");
+  clearTimeout(henMl);
+  if (tt.dang_chay) henMl = setTimeout(taiMl, 3000);       // hỏi lại tới khi xong
+}
+
+document.getElementById("nut-train-lai").addEventListener("click", async () => {
+  if (!confirm("Train lại 2 mô hình trên dữ liệu đang có? Trong lúc chạy, web vẫn dùng mô hình cũ.")) return;
+  try {
+    veTrangThaiMl(await goiApi("/api/admin/ml/train-lai", { method: "POST" }));
+  } catch (loi) {
+    hienThongBao(document.getElementById("ml-trang-thai"), loi.message);
   }
 });

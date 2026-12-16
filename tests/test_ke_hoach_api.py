@@ -6,7 +6,7 @@ from datetime import datetime
 import pytest
 
 from backend.repositories import ctdt_repo, ke_hoach_repo, ket_qua_repo, mo_hinh_repo
-from backend.services import ke_hoach_service
+from backend.services import du_bao_service, ke_hoach_service
 from tests.test_auth_api import client, db, header  # noqa: F401  (fixture)
 from tests.test_gpa_engine import THANG_DIEM
 from tests.test_planner import CTDT, DA_HOC, MO_DUN
@@ -65,6 +65,8 @@ def kh(db, monkeypatch):
     monkeypatch.setattr(ctdt_repo, "lay_mon_theo_ctdt", lambda c, mssv: CTDT)
     monkeypatch.setattr(ctdt_repo, "lay_tien_quyet", lambda c, mssv: [])
     monkeypatch.setattr(mo_hinh_repo, "lay_do_kho", lambda c: DO_KHO)
+    monkeypatch.setattr(ctdt_repo, "lay_quy_che", lambda c, mssv: {"tong_tc": 126, "nguong_pct": 5.0, "bang_xep_loai": []})
+    monkeypatch.setattr(du_bao_service, "kha_nang_dat", lambda c, mssv, cpa, ma_mo_dun=None: {"xac_suat": 37, "ma_mo_dun": ma_mo_dun})
     monkeypatch.setattr(ket_qua_repo, "lay_ket_qua", lambda c, mssv: DA_HOC if mssv == "TEST01" else [])
     monkeypatch.setattr(ket_qua_repo, "lay_thang_diem", lambda c, mssv: THANG_DIEM)
     monkeypatch.setattr(ket_qua_repo, "lay_cac_lan_hoc", lambda c, mssv: [
@@ -212,6 +214,33 @@ def test_goi_y_so_nam(kh):
     d = r.json()
     assert d["han"] == "20272" and (d["ky_tot_nghiep"] <= d["han"]) is d["kha_thi"]
     assert 12 <= d["tc_moi_ky"] <= 24
+
+
+def test_goi_y_so_nam_khong_dat_cpa_thi_khong_co_phan_cpa(kh):
+    d = client.post("/api/ke-hoach/goi-y-so-nam", json={**VAO, "so_nam": 4}, headers=sv()).json()
+    t = d["kha_thi_tong"]
+    assert t["cpa"] is None and t["kha_thi"] is d["kha_thi"]
+
+
+def test_goi_y_so_nam_co_cpa_muc_tieu(kh):
+    """TEST01 đã qua A1 8,0 (B+) + A2 7,0 (B): CPA 3,0 cần ≤ toàn A → khả thi về CPA, kèm xác suất ML."""
+    d = client.post("/api/ke-hoach/goi-y-so-nam", json={**VAO, "so_nam": 6, "cpa_muc_tieu": 3.0}, headers=sv()).json()
+    c = d["kha_thi_tong"]["cpa"]
+    assert c["dat_duoc"] and not c["can_hoc_lai"]
+    assert c["ml"] == {"xac_suat": 37, "ma_mo_dun": "MD1"}          # truyền mô đun đang chọn trên form
+    assert d["kha_thi_tong"]["kha_thi"] is d["kha_thi"]
+
+
+def test_goi_y_so_nam_cpa_qua_cao_bat_kha_thi(kh):
+    """Tổng 126 TC, 8 TC đã qua: muốn CPA 4,0 phải học cải thiện cả 2 môn (8 TC); 4,0 vẫn đạt được (tối đa 4,0)."""
+    d = client.post("/api/ke-hoach/goi-y-so-nam", json={**VAO, "so_nam": 6, "cpa_muc_tieu": 4.0}, headers=sv()).json()
+    c = d["kha_thi_tong"]["cpa"]
+    assert c["tc_hoc_lai"] == 8 and c["dat_duoc"] and c["cpa_toi_da"] == 4.0
+
+
+def test_goi_y_so_nam_cpa_sai_422(kh):
+    r = client.post("/api/ke-hoach/goi-y-so-nam", json={**VAO, "so_nam": 4, "cpa_muc_tieu": 4.5}, headers=sv())
+    assert r.status_code == 422
 
 
 @pytest.mark.parametrize("so_nam", [4.3, 1.5, 9])

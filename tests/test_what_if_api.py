@@ -5,8 +5,8 @@ from contextlib import nullcontext
 
 import pytest
 
-from backend.repositories import ctdt_repo
-from backend.services import what_if_service
+from backend.repositories import ctdt_repo, mo_hinh_repo
+from backend.services import du_bao_service, what_if_service
 from tests.test_auth_api import client, db, header  # noqa: F401  (fixture)
 from tests.test_ket_qua_api import bang_diem, sv  # noqa: F401  (fixture)
 from tests.test_what_if import XEP_LOAI
@@ -18,6 +18,9 @@ def wi(bang_diem, monkeypatch):
     monkeypatch.setattr(ctdt_repo, "lay_quy_che", lambda c, mssv: {
         "tong_tc": 126, "nguong_pct": 5.0, "bang_xep_loai": XEP_LOAI})
     monkeypatch.setattr(ctdt_repo, "lay_tien_quyet", lambda c, mssv: [])
+    # Chặng 6 bước 6c: mặc định chưa train mô hình
+    monkeypatch.setattr(du_bao_service, "kha_nang_dat", lambda c, mssv, cpa, ma_mo_dun=None: None)
+    monkeypatch.setattr(mo_hinh_repo, "lay_do_kho", lambda c: {})
     return bang_diem
 
 
@@ -108,3 +111,22 @@ def test_muc_tieu(wi):
     d = r.json()
     assert (d["tong_tc"], d["tc_da_qua"], d["tc_con_lai"]) == (126, 10, 116)
     assert [m["tb_can_dat"] for m in d["cac_muc"]] == [3.64, 3.21, 2.45, 1.91]
+
+
+# ---------- chặng 6 bước 6c: ML ----------
+def test_chua_train_khong_co_kha_nang_ml(wi):
+    assert get({"cpa_muc_tieu": 3.2}).json()["kha_nang_ml"] is None
+
+
+def test_co_mo_hinh_tra_kha_nang_ml(wi, monkeypatch):
+    goi = []
+    def gia(c, mssv, cpa, ma_mo_dun=None):
+        goi.append((mssv, cpa))
+        return {"xac_suat": 42, "cpa_du_kien": 3.1, "cpa_thap": 2.9, "cpa_cao": 3.3, "sai_so_do_that": True, "ghi_chu": "GIẢ LẬP"}
+    monkeypatch.setattr(du_bao_service, "kha_nang_dat", gia)
+    d = get({"cpa_muc_tieu": 3.2}).json()
+    assert d["kha_nang_ml"]["xac_suat"] == 42 and goi == [("TEST01", 3.2)]
+
+
+def test_ba_muc_do_kho():
+    assert [what_if_service.ba_muc(m) for m in (1, 2, 3, 4, 5)] == ["Dễ", "Dễ", "Vừa", "Khó", "Khó"]

@@ -102,9 +102,30 @@ def so_sanh(X, y, nhom):
     for ten, mh in cac_mo_hinh().items():
         mh.fit(X[tr], y[tr])
         kq[ten] = _do(y[te], mh.predict(X[te]))
+        if ten == "Linear Regression":
+            kq[ten].update(tach_sai_so(y[te] - np.clip(mh.predict(X[te]), 0, 10), nhom[te]))
     kq["_so_mau"] = {"train": int(len(tr)), "test": int(len(te)),
                      "so_sv_test": int(len(set(nhom[te])))}
     return kq
+
+
+def tach_sai_so(sai, nhom):
+    """Tách sai số dự đoán trên tập test thành 2 phần (chặng 6 bước 6c, để tính xác suất đạt CPA):
+        sai(sv, môn) = lệch_sv (mô hình đánh giá cả người đó cao / thấp hơn thật, CHUNG mọi môn)
+                     + lệch_môn (riêng từng môn, độc lập)
+    do_lech_sv  = độ lệch chuẩn của sai số TB mỗi sinh viên, trừ phần nhiễu do lấy trung bình ít môn
+    do_lech_mon = độ lệch chuẩn của sai số sau khi trừ TB của sinh viên đó.
+    Nếu coi mọi môn độc lập (bỏ lệch_sv) thì 30+ môn bù trừ nhau → xác suất gần 0 hoặc 1, quá tự tin."""
+    tb, trong, n = [], [], []
+    for g in np.unique(nhom):
+        r = sai[nhom == g]
+        tb.append(r.mean())
+        trong.append(r - r.mean())
+        n.append(len(r))
+    trong = np.concatenate(trong)
+    do_lech_mon = float(np.std(trong, ddof=1))
+    var_sv = float(np.var(tb, ddof=1)) - do_lech_mon ** 2 * float(np.mean(1 / np.array(n)))
+    return {"do_lech_sv": round(max(var_sv, 0.0) ** 0.5, 3), "do_lech_mon": round(do_lech_mon, 3)}
 
 
 def chon_mo_hinh(kq):
@@ -188,6 +209,8 @@ def chay(conn, in_ra=print):
     in_ra(f"{'Mô hình':<28}{'MAE':>7}{'RMSE':>7}")
     for ten, v in kq.items():
         in_ra(f"{ten:<28}{v['mae']:>7.3f}{v['rmse']:>7.3f}")
+    lr = kq["Linear Regression"]
+    in_ra(f"Sai số Linear Regression: lệch chung mỗi sinh viên {lr['do_lech_sv']:.3f}, riêng mỗi môn {lr['do_lech_mon']:.3f}")
     ten = chon_mo_hinh(kq)
     in_ra(f"Chọn: {ten}")
     if ten != "Linear Regression":

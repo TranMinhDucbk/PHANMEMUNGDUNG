@@ -67,9 +67,15 @@
                 <option value="5">5 năm</option><option value="5.5">5,5 năm</option>
                 <option value="6">6 năm</option>
               </select>
+              <label for="lt-cpa-muc-tieu" class="nhan-cpa-nam">CPA mục tiêu khi ra trường (tùy chọn, cần chọn số năm)</label>
+              <input id="lt-cpa-muc-tieu" class="o-cpa o-cpa-nho" type="number" min="0" max="4" step="0.01"
+                     inputmode="decimal" placeholder="ví dụ 3.2">
               <div class="goi-y-nam" id="goi-y-nam" hidden>
                 <p id="goi-y-nam-chu"></p>
                 <button class="nut-phu" id="nut-ap-dung-nam">Áp dụng</button>
+                <p class="kha-thi-dong" id="goi-y-nam-tong" hidden></p>
+                <button class="nut-phu" id="nut-tang-nam" hidden>Đổi số năm</button>
+                <p class="kha-thi-dong nho" id="goi-y-nam-ml" hidden></p>
               </div>
             </div>
             <div class="hang-so">
@@ -263,6 +269,14 @@
       </section>
       <div id="canh-bao-ha" class="thong-bao loi" hidden></div>
 
+      <!-- Chặng 6 bước 6c: khả năng đạt theo mô hình ML -->
+      <section class="the kha-nang-ml" id="kha-nang-ml" hidden>
+        <div class="eyebrow">Mô hình dự báo · dữ liệu giả lập</div>
+        <div class="the-ten">Khả năng đạt CPA <span id="kn-muc">—</span> khi ra trường</div>
+        <div class="so-lon" id="kn-xs">—</div>
+        <p class="phu" id="kn-mo-ta"></p>
+      </section>
+
       <!-- Kế hoạch kỳ tới: kết hợp học tiếp + cải thiện -->
       <section class="the">
         <div class="the-dau">
@@ -285,8 +299,8 @@
             <tbody></tbody>
           </table>
         </details>
-        <p class="phu nho">Hiện mọi môn coi như độ khó "Vừa". Chặng sau, mô hình ML sẽ ước lượng độ khó từng môn
-          (môn khó đòi điểm thấp hơn) và dự đoán khả năng đạt của bạn.</p>
+        <p class="phu nho">Độ khó từng môn lấy từ mô hình K-Means (dữ liệu giả lập): khi hạ điểm cần đạt, môn Khó được hạ trước.
+          Chưa huấn luyện mô hình thì mọi môn coi như "Vừa".</p>
       </section>
 
       <div class="luoi-danh-gia">
@@ -354,7 +368,7 @@
             <div class="hero-nho" id="db-tom-tat">—</div>
           </div>
           <div class="hero-phai">
-            <div><span>Kịch bản xấu → tốt</span><b id="db-khoang">—</b></div>
+            <div><span>Khoảng 80%</span><b id="db-khoang">—</b></div>
             <div><span>Xếp loại dự kiến</span><b id="db-xep-loai">—</b></div>
             <div><span>Môn được dự báo</span><b id="db-so-mon">—</b></div>
             <div><span>Môn có nguy cơ F</span><b id="db-nguy-co">—</b></div>

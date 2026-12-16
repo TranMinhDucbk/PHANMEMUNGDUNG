@@ -43,8 +43,10 @@ class KeHoachVao(BaseModel):
 
 
 class GoiYSoNamVao(KeHoachVao):
-    """Như KeHoachVao, thêm số năm muốn học (tính từ lúc nhập học), bước 0,5 năm."""
+    """Như KeHoachVao, thêm số năm muốn học (tính từ lúc nhập học), bước 0,5 năm, và CPA mục tiêu (tùy chọn)."""
     so_nam: float = Field(ge=2, le=8, examples=[4])
+    # Chặng 6 bước 6c: có thì kiểm tra thêm CPA mục tiêu có đạt được trong số năm đó không
+    cpa_muc_tieu: float | None = Field(None, ge=0, le=4, examples=[3.2])
     tc_moi_ky: int = Field(20, ge=TC_TOI_THIEU_KY_CHINH, le=TC_TOI_DA_KY_CHINH)   # không dùng: hệ thống tự thử
 
     @field_validator("so_nam")
