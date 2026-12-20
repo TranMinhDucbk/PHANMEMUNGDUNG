@@ -7,6 +7,7 @@ const oThongBao = document.getElementById("thong-bao");
     const toi = await veKhung("tong-quan", "user");
     document.getElementById("loi-chao").textContent = `Xin chào, ${toi.ten_dang_nhap}`;
     veTkbKyNay();                                // không chờ: lỗi TKB không làm hỏng phần điểm
+    veTotNghiep();
 
     // Gọi 2 API cùng lúc (song song), chờ cả hai xong
     const [cpa, gpa] = await Promise.all([
@@ -142,4 +143,39 @@ async function veTkbKyNay() {
   document.getElementById("tq-tkb-co").hidden = false;
   veLuoiTuan(document.getElementById("tq-tkb-luoi"), t.lop, [], []);
   veBangLop(document.querySelector("#tq-tkb-bang tbody"), t.lop);
+}
+
+
+/* ---------- Điều kiện tốt nghiệp (GET /api/dieu-kien/tot-nghiep) ---------- */
+async function veTotNghiep() {
+  let d;
+  try {
+    d = await goiApi("/api/dieu-kien/tot-nghiep");
+  } catch { return; }
+  document.getElementById("tn-dem").textContent = `${d.so_dat}/${d.tong} đã đạt`;
+  document.getElementById("tn-ghi-chu").textContent = d.ghi_chu;
+  const ds = document.getElementById("tn-ds");
+  ds.replaceChildren();
+  for (const x of d.dieu_kien) {
+    const li = document.createElement("li");
+    li.className = x.dat ? "dat" : "chua";
+    const dau = document.createElement("span");
+    dau.className = "dau";
+    dau.textContent = x.dat ? "✓" : "!";
+    dau.setAttribute("aria-label", x.dat ? "đã đạt" : "chưa đạt");
+    const chu = document.createElement("div");
+    const ten = document.createElement("b");
+    ten.textContent = x.ten;
+    const ct = document.createElement("div");
+    ct.className = "chi-tiet";
+    ct.textContent = x.chi_tiet;
+    chu.append(ten, ct);
+    li.append(dau, chu);
+    ds.appendChild(li);
+  }
+  const h = d.ha_bang;
+  document.getElementById("tn-ha-bang").textContent = h.bi_ha
+    ? `Lưu ý: đã có ${h.tc_bi_f} tín chỉ từng bị F (quá ngưỡng ${String(h.nguong).replace(".", ",")}): xếp loại tốt nghiệp bị hạ một bậc.`
+    : `Tín chỉ từng bị F: ${h.tc_bi_f} (ngưỡng hạ bậc xếp loại ${String(h.nguong).replace(".", ",")}).`;
+  document.getElementById("khu-tot-nghiep").hidden = false;
 }

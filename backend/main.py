@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from backend.routers import auth, du_bao, gpa, ke_hoach, ket_qua, nhan_xet, quan_tri, tkb, what_if
+from backend.routers import auth, dieu_kien, du_bao, gpa, ke_hoach, ket_qua, nhan_xet, quan_tri, tkb, what_if
 
 app = FastAPI(title="KTPMUD API", description="Gợi ý tín chỉ, xếp TKB, tính GPA/CPA")
 # Nén gzip phản hồi lớn hơn 1 KB (trình duyệt tự giải nén). Danh sách lớp đọc từ file TKB ~450 KB → ~30 KB.
@@ -32,6 +32,7 @@ app.include_router(what_if.router)
 app.include_router(ke_hoach.router)
 app.include_router(tkb.router)
 app.include_router(du_bao.router)
+app.include_router(dieu_kien.router)
 
 
 @app.get("/api")

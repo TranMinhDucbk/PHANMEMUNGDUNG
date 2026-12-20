@@ -294,6 +294,8 @@ function veLoTrinh(d, than) {
     if (than.kich_ban === "nang_cpa" && than.tc_ky_he === 0) themNhac("Kịch bản nâng CPA: chọn số tín chỉ kỳ hè > 0 để xếp học cải thiện", "nhac-vang");
     for (const x of d.ghi_chu) themNhac(x, "nhac-xam");
   }
+  // Điều kiện GDTC (chốt 19/12): chưa đủ học phần tự chọn → chú ý + "Bỏ qua chú ý" (dieu-kien.js)
+  veChuY(document.getElementById("chu-y-gdtc-lt"), than && d.chu_y_gdtc ? d.chu_y_gdtc.chu : null);
 
   const khung = document.getElementById("dong-thoi-gian");
   khung.replaceChildren();

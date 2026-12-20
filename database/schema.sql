@@ -142,7 +142,16 @@ CREATE TABLE sinh_vien (
     cpa_muc_tieu       NUMERIC(3,2) CHECK (cpa_muc_tieu BETWEEN 0 AND 4),
     ky_tot_nghiep_du_kien SMALLINT  CHECK (ky_tot_nghiep_du_kien BETWEEN 1 AND 12),
     la_du_lieu_gia     BOOLEAN      NOT NULL DEFAULT FALSE,  -- dữ liệu giả lập cho ML
+    co_chung_chi_nn    BOOLEAN      NOT NULL DEFAULT FALSE,  -- migration 010: có chứng chỉ ngoại ngữ / được miễn
     FOREIGN KEY (ma_ctdt, ma_mo_dun) REFERENCES mo_dun(ma_ctdt, ma_mo_dun)
+);
+
+-- Migration 010: môn điều kiện (GDQP, ngoại ngữ, GDTC) sinh viên tick "Đã qua" (không có điểm)
+CREATE TABLE danh_dau_hoc_phan (
+    mssv       VARCHAR(12) NOT NULL REFERENCES sinh_vien(mssv) ON DELETE CASCADE,
+    ma_hp      VARCHAR(10) NOT NULL REFERENCES hoc_phan(ma_hp),
+    ngay_tick  TIMESTAMP   NOT NULL DEFAULT now(),
+    PRIMARY KEY (mssv, ma_hp)
 );
 
 -- Mỗi lần học một học phần là một dòng (học lại/cải thiện = nhiều dòng)

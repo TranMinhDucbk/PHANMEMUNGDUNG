@@ -523,17 +523,12 @@ async function luuTkbDangHoc() {
   try {
     const kq = await goiApi(`/api/tkb/dang-hoc/${ky}`, { method: "PUT", json: { lop } });
     hienThongBao(oTbTkb(), `Đã lưu thời khóa biểu đang học ${tenHocKy(ky)}: ${kq.dang_hoc.length} môn là môn đang học`
-      + (kq.bo_dang_hoc.length ? `; bỏ đang học: ${kq.bo_dang_hoc.join(", ")}` : "") + ". Xem ở Tổng quan.", "ok");
+      + (kq.bo_dang_hoc.length ? `; bỏ đang học: ${kq.bo_dang_hoc.join(", ")}` : "") + ". Xem ở Tổng quan và Kết quả học tập.", "ok");
     kyDaLuuDangXem = ky;
     await taiTkbDaLuu();
-    // Kỳ của file thành kỳ hiện tại (khung "Môn đang học" ở trên), rồi tính lại lộ trình / What-if (ke-hoach.js)
-    const chonKy = document.getElementById("ky-hien-tai");
-    if ([...chonKy.options].some(o => o.value === ky) && chonKy.value !== ky) {
-      chonKy.value = ky;
-      try { localStorage.setItem(KHOA_KY_HT, ky); } catch { /* bỏ qua */ }
-    }
-    await taiFormDiem();
-    taiLaiTatCa();
+    // Kỳ của file thành kỳ hiện tại (nhớ trên trình duyệt; khung "Môn đang học" ở trang Kết quả học tập đọc lại)
+    try { localStorage.setItem(KHOA_KY_HT, ky); } catch { /* bỏ qua */ }
+    sauKhiDoiDangHoc();                                      // dang-hoc.js
   } catch (e) {
     hienThongBao(oTbTkb(), e.message);
   }

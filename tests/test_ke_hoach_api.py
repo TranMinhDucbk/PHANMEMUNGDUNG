@@ -5,7 +5,7 @@ from datetime import datetime
 
 import pytest
 
-from backend.repositories import ctdt_repo, ke_hoach_repo, ket_qua_repo, mo_hinh_repo
+from backend.repositories import ctdt_repo, dieu_kien_repo, ke_hoach_repo, ket_qua_repo, mo_hinh_repo
 from backend.services import du_bao_service, ke_hoach_service
 from tests.test_auth_api import client, db, header  # noqa: F401  (fixture)
 from tests.test_gpa_engine import THANG_DIEM
@@ -24,6 +24,7 @@ class KeHoachGia:
         self.ma_tiep = 1
         self.mo_dun_sv = {"TEST01": None, "KHAC01": None}
         self.hoc_ky = set()
+        self.da_tick, self.chung_chi = set(), False
 
     def tao(self, c, mssv, kich_ban):
         ma = self.ma_tiep
@@ -65,6 +66,10 @@ def kh(db, monkeypatch):
     monkeypatch.setattr(ctdt_repo, "lay_mon_theo_ctdt", lambda c, mssv: CTDT)
     monkeypatch.setattr(ctdt_repo, "lay_tien_quyet", lambda c, mssv: [])
     monkeypatch.setattr(mo_hinh_repo, "lay_do_kho", lambda c: DO_KHO)
+    # Học phần điều kiện (migration 010): mặc định chưa tick gì
+    monkeypatch.setattr(dieu_kien_repo, "lay_danh_dau", lambda c, mssv: g.da_tick)
+    monkeypatch.setattr(dieu_kien_repo, "lay_chung_chi", lambda c, mssv: g.chung_chi)
+    monkeypatch.setattr(dieu_kien_repo, "lay_so_hp_yeu_cau", lambda c, mssv, nhom: None)
     monkeypatch.setattr(ctdt_repo, "lay_quy_che", lambda c, mssv: {"tong_tc": 126, "nguong_pct": 5.0, "bang_xep_loai": []})
     monkeypatch.setattr(du_bao_service, "kha_nang_dat", lambda c, mssv, cpa, ma_mo_dun=None: {"xac_suat": 37, "ma_mo_dun": ma_mo_dun})
     monkeypatch.setattr(ket_qua_repo, "lay_ket_qua", lambda c, mssv: DA_HOC if mssv == "TEST01" else [])

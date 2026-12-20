@@ -148,18 +148,21 @@ def du_doan(mo_hinh, dac_trung_list):
 
 # ======================= PHẦN DATABASE =======================
 
-def doc_du_lieu(conn, ma_ctdt="ET1"):
-    """Lần học, thông tin môn (khối, TC) của CTĐT, môn học trước, mức độ khó K-Means."""
+def doc_du_lieu(conn, ma_ctdt=None):
+    """Lần học, thông tin môn (khối, TC), môn học trước, mức độ khó K-Means.
+    ma_ctdt = None (mặc định, sửa 19/12): môn tính CPA của MỌI CTĐT (ET1 + ET1-K70…) để Train lại trên web học cả
+    điểm thật các môn riêng của K70. Điều kiện học trước gộp mọi CTĐT, bỏ trùng."""
     from ml.do_kho import MA_MO_HINH as MA_DO_KHO
+    loc = "" if ma_ctdt is None else " AND c.ma_ctdt = %(ma)s"
     lan_hoc = [{"mssv": r[0], "ma_hp": r[1], "ma_hoc_ky": r[2], "diem": r[3]} for r in conn.execute(
         "SELECT mssv, ma_hp, ma_hoc_ky, diem_he_10 FROM ket_qua WHERE diem_he_10 IS NOT NULL").fetchall()]
     mon = {r[0]: {"khoi": r[1] or "KHAC", "so_tc": r[2]} for r in conn.execute(
-        """SELECT c.ma_hp, h.ma_khoi, h.so_tc FROM ctdt_hoc_phan c JOIN hoc_phan h ON h.ma_hp = c.ma_hp
+        """SELECT DISTINCT c.ma_hp, h.ma_khoi, h.so_tc FROM ctdt_hoc_phan c JOIN hoc_phan h ON h.ma_hp = c.ma_hp
            JOIN nhom_hoc_phan n ON n.ma_ctdt = c.ma_ctdt AND n.ma_nhom = c.ma_nhom
-           WHERE c.ma_ctdt = %s AND n.tinh_cpa""", (ma_ctdt,)).fetchall()}
+           WHERE n.tinh_cpa""" + loc, {"ma": ma_ctdt}).fetchall()}
     mon_truoc = {}
-    for r in conn.execute("SELECT ma_hp, ma_hp_truoc FROM tien_quyet WHERE ma_ctdt = %s AND loai <> 'song_hanh'",
-                          (ma_ctdt,)).fetchall():
+    for r in conn.execute("SELECT DISTINCT ma_hp, ma_hp_truoc FROM tien_quyet c WHERE loai <> 'song_hanh'" + loc,
+                          {"ma": ma_ctdt}).fetchall():
         mon_truoc.setdefault(r[0], []).append(r[1])
     muc_do = {r[0]: r[1] for r in conn.execute(
         "SELECT ma_hp, muc_do FROM do_kho_hoc_phan WHERE ma_mo_hinh = %s", (MA_DO_KHO,)).fetchall()}

@@ -459,3 +459,26 @@ details.so-sanh summary { cursor: pointer; color: var(--do); font-weight: 650; }
 /* Bước B: TKB đang học */
 .khung-dang-hoc { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--vien); }
 .khung-dang-hoc p { margin: 0 0 8px; }
+
+/* Học phần điều kiện (tick) + dòng chú ý có "Bỏ qua" (19/12) */
+.luoi-dieu-kien { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 12px; }
+@media (max-width: 900px) { .luoi-dieu-kien { grid-template-columns: 1fr; } }
+.nhom-dk { background: #f7f7f9; border-radius: 12px; padding: 14px; }
+.nhom-dk-dau { margin-bottom: 8px; }
+.ds-tick { display: grid; gap: 6px; margin: 6px 0; }
+.ds-tick-cuon { max-height: 230px; overflow-y: auto; padding-right: 4px; }
+.o-tick { display: flex; gap: 6px; align-items: baseline; font-size: 13px; cursor: pointer; }
+.o-tick.dam { font-weight: 700; margin: 4px 0 8px; }
+.o-tick input { flex: none; }
+.chu-y-dk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0; padding: 10px 12px;
+  background: #fff8e1; border: 1px solid #f2d98a; border-radius: 10px; color: #6b4d00; font-size: 13px; }
+.chu-y-dk p { margin: 0; flex: 1 1 260px; }
+.dong-ky-ht { margin: 6px 0 14px; }
+/* Thẻ Điều kiện tốt nghiệp (Tổng quan) */
+.ds-dieu-kien { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.ds-dieu-kien li { display: flex; gap: 10px; align-items: baseline; }
+.ds-dieu-kien .dau { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center;
+  justify-content: center; font-weight: 800; font-size: 13px; }
+.ds-dieu-kien .dat .dau { background: #e4f5e9; color: #1e6b34; }
+.ds-dieu-kien .chua .dau { background: #fde2e3; color: #a51d23; }
+.ds-dieu-kien .chi-tiet { color: var(--chu-phu); font-size: 13px; }

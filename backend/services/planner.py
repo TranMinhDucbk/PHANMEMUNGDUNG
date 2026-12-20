@@ -6,6 +6,7 @@ Thuật toán THAM LAM (greedy), đi lần lượt từng kỳ:
   theo thứ tự ưu tiên, cho tới khi đầy giới hạn tín chỉ.
 Tham lam = mỗi bước chọn cái tốt nhất lúc đó, không quay lại sửa. Không đảm bảo tối ưu tuyệt đối
 nhưng nhanh, dễ hiểu, và với CTĐT ~120 môn cho kết quả hợp lý."""
+from backend.services import dieu_kien as hp_dieu_kien   # tên "dieu_kien" đã dùng cho điều kiện tiên quyết
 from backend.services.gpa_engine import quy_doi, diem_tot_nhat
 
 # Quy chế: kỳ chính 12–24 TC; đang bị CẢNH CÁO học vụ thì kỳ tới 8–14 TC; kỳ hè tối đa 8 TC.
@@ -65,7 +66,7 @@ def _mo_ky(ky_khuyen_nghi, ky):
 
 def lap_lo_trinh(ket_qua, thang_diem, mon_ctdt, tien_quyet, mo_dun, lua_chon,
                  ky_bat_dau, khoa, kich_ban, tc_moi_ky, tc_ky_he, tc_theo_ky=None, dang_hoc=(),
-                 canh_cao=False):
+                 canh_cao=False, da_xong_them=(), so_hp_gdtc=None):
     """Trả lộ trình từ ky_bat_dau tới khi tốt nghiệp.
 
     tc_moi_ky:  số tín chỉ tối đa MỖI KỲ CHÍNH, sinh viên tự chọn, 12–24 (quy chế).
@@ -79,7 +80,10 @@ def lap_lo_trinh(ket_qua, thang_diem, mon_ctdt, tien_quyet, mo_dun, lua_chon,
     mon_ctdt: [{ma_hp, ten_hp, so_tc, ky, bat_buoc, ma_nhom, tinh_cpa}]
     mo_dun:   {"MD1": [ma_hp, ...], ...}
     lua_chon: {"ma_mo_dun": "MD1" | None, "bo_tro": [ma_hp...], "tot_nghiep": "datn" | "nghien_cuu"}
-    dang_hoc: các môn đang học (chưa có điểm) — coi như sẽ xong, không xếp lại."""
+    dang_hoc: các môn đang học (chưa có điểm) — coi như sẽ xong, không xếp lại.
+    da_xong_them: môn điều kiện (GDQP, ngoại ngữ, GDTC) đã tick "Đã qua" / có chứng chỉ ngoại ngữ (dieu_kien.py).
+    Chưa tick vẫn xếp: GDQP chưa qua → KỲ HÈ GẦN NHẤT (0 TC, ngoại lệ của "hè chỉ học lại"; chốt 19/12);
+    GDTC tự chọn không xếp, chỉ trả chu_y_gdtc (còn thiếu mấy học phần) để giao diện hiện + "Bỏ qua chú ý"."""
     cau_hinh = KICH_BAN[kich_ban]
     tc_theo_ky = tc_theo_ky or {}
     ky_dau = ky_bat_dau if not ky_bat_dau.endswith("3") else ky_tiep_theo(ky_bat_dau)
@@ -110,8 +114,8 @@ def lap_lo_trinh(ket_qua, thang_diem, mon_ctdt, tien_quyet, mo_dun, lua_chon,
 
     # ---- 1. Hiện trạng ----
     tot = {kq["ma_hp"]: kq for kq in diem_tot_nhat(ket_qua)}
-    da_qua = {ma for ma, kq in tot.items() if quy_doi(kq["diem"], thang_diem)["qua_mon"]} | set(dang_hoc)
-    da_hoc = set(tot) | set(dang_hoc)                    # kể cả F (cho điều kiện "học trước")
+    da_qua = {ma for ma, kq in tot.items() if quy_doi(kq["diem"], thang_diem)["qua_mon"]} | set(dang_hoc) | set(da_xong_them)
+    da_hoc = set(tot) | set(dang_hoc) | set(da_xong_them)   # kể cả F (cho điều kiện "học trước")
     dang_f = {ma for ma in tot if ma not in da_qua}
 
     # ---- 2. Các môn PHẢI học ----
@@ -134,7 +138,11 @@ def lap_lo_trinh(ket_qua, thang_diem, mon_ctdt, tien_quyet, mo_dun, lua_chon,
     else:
         cho_chon.append("Chưa chọn mô đun chuyên sâu")
     tot_nghiep = [ma for ma in TOT_NGHIEP[lua_chon.get("tot_nghiep") or "datn"] if ma in thong_tin]
-    ghi_chu = ["4 học phần Giáo dục thể chất tự chọn chưa được xếp (tự đăng ký theo sở thích)"]
+    ghi_chu = []
+    # GDTC: môn bắt buộc (Lý luận TDTT) được xếp như môn khác → chú ý chỉ về số học phần tự chọn còn thiếu
+    gdtc_bb = {m["ma_hp"] for m in mon_ctdt if m["ma_nhom"] == hp_dieu_kien.NHOM_GDTC and m["bat_buoc"]}
+    chu_y_gdtc = hp_dieu_kien.chu_y_gdtc(mon_ctdt, da_qua | gdtc_bb, so_hp_gdtc)
+    gdqp = {m["ma_hp"] for m in mon_ctdt if m["ma_nhom"] == hp_dieu_kien.NHOM_GDQP}
 
     con_lai = {ma for ma in can_hoc if ma not in da_qua and ma in thong_tin}
     tn_con_lai = [ma for ma in tot_nghiep if ma not in da_qua]
@@ -196,7 +204,10 @@ def lap_lo_trinh(ket_qua, thang_diem, mon_ctdt, tien_quyet, mo_dun, lua_chon,
             tc += m["so_tc"]
 
         if la_he:
-            # Kỳ hè: chỉ học lại môn F và (kịch bản nâng CPA) học cải thiện
+            # Kỳ hè: GDQP chưa qua (0 TC, kỳ hè gần nhất), học lại môn F và (kịch bản nâng CPA) học cải thiện
+            for ma in sorted(con_lai & gdqp, key=lambda x: (thong_tin[x]["ky"] or 99, x)):
+                if du_dieu_kien(ma, {x["ma_hp"] for x in mon_ky}):
+                    them(ma, "dieu_kien")
             for ma in sorted(dang_f & con_lai, key=lambda x: -uu_tien.get(x, 0)):
                 if tc + thong_tin[ma]["so_tc"] <= gioi_han and du_dieu_kien(ma, {x["ma_hp"] for x in mon_ky}):
                     them(ma, "hoc_lai_f")
@@ -207,7 +218,7 @@ def lap_lo_trinh(ket_qua, thang_diem, mon_ctdt, tien_quyet, mo_dun, lua_chon,
         else:
             thu_tu = thu_tu_ky(ky, khoa)
             ung_vien = sorted(
-                con_lai,
+                con_lai - gdqp,                                                  # GDQP xếp vào kỳ hè
                 key=lambda ma: (ma not in dang_f,                                # môn F trước
                                 thong_tin[ma]["ky"] if thong_tin[ma]["ky"] is not None else 99,
                                 -uu_tien.get(ma, 0), ma))
@@ -288,7 +299,7 @@ def lap_lo_trinh(ket_qua, thang_diem, mon_ctdt, tien_quyet, mo_dun, lua_chon,
         if mon_ky:
             cac_ky.append({"ma_hoc_ky": ky, "la_he": la_he, "tong_tc": tc, "toi_thieu": toi_thieu,
                            "toi_da": gioi_han, "mon": mon_ky})
-        elif not la_he and (con_lai or tn_con_lai):
+        elif not la_he and ((con_lai - gdqp) or tn_con_lai):
             ky_trong.append(ky)
         da_xep = {x["ma_hp"] for x in mon_ky}
         con_lai -= da_xep
@@ -332,10 +343,11 @@ def lap_lo_trinh(ket_qua, thang_diem, mon_ctdt, tien_quyet, mo_dun, lua_chon,
         "canh_cao": canh_cao,
         "cho_chon": cho_chon,
         "ghi_chu": ghi_chu,
+        "chu_y_gdtc": chu_y_gdtc,
     }
 
 
-def doi_chieu(cac_ky, cac_lan_hoc, thang_diem):
+def doi_chieu(cac_ky, cac_lan_hoc, thang_diem, da_xong_them=()):
     """So kế hoạch ĐÃ LƯU với điểm hiện tại: môn nào đã qua, bị F, đang học, chưa học.
 
     Chỉ xét các lần học từ kỳ đầu tiên của kế hoạch trở đi (lần học trước đó đã có lúc lập
@@ -364,6 +376,8 @@ def doi_chieu(cac_ky, cac_lan_hoc, thang_diem):
                 tt, ky_tt, chu = "bi_f", co_diem[-1]["ma_hoc_ky"], "F"
             elif lan:
                 tt, ky_tt, chu = "dang_hoc", lan[-1]["ma_hoc_ky"], None
+            elif m["ma_hp"] in da_xong_them:                 # môn điều kiện đã tick "Đã qua" (migration 010)
+                tt, ky_tt, chu = "da_qua", None, "Đạt"
             else:
                 tt, ky_tt, chu = "chua_hoc", None, None
                 if ky_moi_nhat and k["ma_hoc_ky"] <= ky_moi_nhat:

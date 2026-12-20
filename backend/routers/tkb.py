@@ -25,7 +25,7 @@ def doc_file(file: UploadFile = File(..., description="File TKB của trường 
     try:
         return tkb.doc_file(mssv, noi_dung, file.filename)
     except tkb.FileQuaLon as loi:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, str(loi))
+        raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, str(loi))
     except tkb.LoiTkb as loi:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, str(loi))
 

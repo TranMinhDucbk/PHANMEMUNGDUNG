@@ -1,11 +1,9 @@
-/* Trang Kế hoạch học tập: khung trang + 4 tab.
+/* Trang Kế hoạch học tập: khung trang + 3 tab (bố cục lại 19/12: Thời khóa biểu thành trang riêng).
    - Tab "Lộ trình học tập" (Planner): code ở lo-trinh.js
-   - Tab "Thời khóa biểu": code ở tkb.js
    - Tab "Dự báo" (chặng 6, ML): code ở du-bao.js
-   - Tab "Mục tiêu CPA" (What-if): code ở file này. Sinh viên chỉ chọn CPA mục tiêu (+ mức tối đa
+   - Tab "Mục tiêu CPA": code ở file này (API /api/what-if). Sinh viên chỉ chọn CPA mục tiêu (+ mức tối đa
      nghĩ mình đạt); GET /api/what-if trả kế hoạch kỳ tới, cách 1, cách 2. Không lưu gì. */
 const oThongBao = document.getElementById("thong-bao");
-const oThongBaoChung = document.getElementById("tb-chung");
 const oCpa = document.getElementById("cpa-muc-tieu");
 const oToiDa = document.getElementById("toi-da");
 const oTc = document.getElementById("tc-toi-da");
@@ -23,133 +21,24 @@ let lanGoi = 0;   // chỉ vẽ kết quả của lần gọi mới nhất
   }
   ganTab();
   ganCanhCao();
-  await khoiTaoKyHienTai();
+  await veDongKyHienTai();
   khoiTaoLoTrinh();                 // lo-trinh.js
   khoiTaoWhatIf(toi);
-  khoiTaoTkb();                     // tkb.js
   khoiTaoDuBao();                   // du-bao.js
 })();
 
-/* ---------- Kỳ hiện tại + môn đang học ----------
-   Kỳ hiện tại: sinh viên chọn (mặc định đoán theo ngày), nhớ trên trình duyệt này.
-   Môn đang học = lần học CHƯA CÓ ĐIỂM ở kỳ hiện tại trong bảng điểm (dùng lại API nhập điểm:
-   PUT /api/ket-qua với diem = null để thêm, DELETE /api/ket-qua/{ma_hp}/{ky} để bỏ). */
-const KHOA_KY_HT = "ktpmud_ky_hien_tai";
-let formDiem = null;                  // dữ liệu GET /api/ket-qua/form
-
-function kyTheoNgay(d = new Date()) {
-  const thang = d.getMonth() + 1;
-  const nam = thang >= 9 ? d.getFullYear() : d.getFullYear() - 1;
-  const ky = (thang >= 9 || thang === 1) ? 1 : (thang <= 6 ? 2 : 3);
-  return `${nam}${ky}`;
-}
-function kyHienTai() {
-  return document.getElementById("ky-hien-tai").value || kyTheoNgay();
-}
-
-async function khoiTaoKyHienTai() {
-  const chon = document.getElementById("ky-hien-tai");
-  const theoNgay = kyTheoNgay();
-  // 3 kỳ trước … 2 kỳ sau kỳ theo ngày (kể cả kỳ hè)
-  const ds = [theoNgay];
-  for (let i = 0; i < 3; i++) ds.unshift(kyTruoc(ds[0]));
-  for (let i = 0; i < 2; i++) ds.push(kySau(ds.at(-1)));
-  for (const ky of ds) chon.add(new Option(tenHocKy(ky) + (ky === theoNgay ? " (theo ngày hôm nay)" : ""), ky));
-  let daLuu = null;
-  try { daLuu = localStorage.getItem(KHOA_KY_HT); } catch { /* bỏ qua */ }
-  chon.value = ds.includes(daLuu) ? daLuu : theoNgay;
-  chon.addEventListener("change", async () => {
-    try { localStorage.setItem(KHOA_KY_HT, chon.value); } catch { /* bỏ qua */ }
-    veMonDangHoc();
-    taiLaiTatCa();
-  });
-  document.getElementById("nut-them-dang-hoc").addEventListener("click", themDangHoc);
-  document.getElementById("o-them-dang-hoc").addEventListener("keydown", (e) => { if (e.key === "Enter") themDangHoc(); });
-  await taiFormDiem();
-}
-function kySau(ky) { return ky.endsWith("3") ? `${Number(ky.slice(0, 4)) + 1}1` : ky.slice(0, 4) + (Number(ky[4]) + 1); }
-function kyTruoc(ky) { return ky.endsWith("1") ? `${Number(ky.slice(0, 4)) - 1}3` : ky.slice(0, 4) + (Number(ky[4]) - 1); }
-
-async function taiFormDiem() {
-  formDiem = await goiApi("/api/ket-qua/form");
-  const ds = document.getElementById("ds-mon-ctdt");
-  ds.replaceChildren();
-  for (const k of formDiem.cac_ky) {
-    for (const m of k.mon) ds.appendChild(new Option(`${m.ma_hp} — ${m.ten_hp}`, m.ma_hp));
-  }
-  veMonDangHoc();
-}
-
-function tatCaMon() {
-  return formDiem ? formDiem.cac_ky.flatMap(k => k.mon) : [];
-}
-
-function veMonDangHoc() {
+/* Kỳ hiện tại + môn đang học: khung sửa nằm ở trang Kết quả học tập (dang-hoc.js). Ở đây chỉ hiện một dòng tóm tắt. */
+async function veDongKyHienTai() {
+  try {
+    formDiem = await goiApi("/api/ket-qua/form");
+  } catch { return; }
   const ky = kyHienTai();
-  document.getElementById("goi-y-ky-ht").textContent = ky === kyTheoNgay() ? "" : `Theo ngày hôm nay là ${tenHocKy(kyTheoNgay())}`;
-  const khung = document.getElementById("cac-mon-dang-hoc");
-  khung.replaceChildren();
   const dangHoc = tatCaMon().filter(m => m.cac_lan_hoc.some(l => l.ma_hoc_ky === ky && l.diem === null));
-  let tc = 0;
-  for (const m of dangHoc) {
-    tc += m.so_tc;
-    const chip = document.createElement("span");
-    chip.className = "chip";
-    const ma = document.createElement("b");
-    ma.textContent = m.ma_hp;
-    chip.append(ma, ` ${m.ten_hp} · ${m.so_tc} TC `);
-    const xoa = document.createElement("button");
-    xoa.className = "chip-xoa";
-    xoa.textContent = "×";
-    xoa.setAttribute("aria-label", `Bỏ ${m.ma_hp} khỏi môn đang học`);
-    xoa.addEventListener("click", () => boDangHoc(m.ma_hp));
-    chip.appendChild(xoa);
-    khung.appendChild(chip);
-  }
-  if (!dangHoc.length) {
-    const trong = document.createElement("span");
-    trong.className = "phu";
-    trong.textContent = `Chưa có môn nào đang học ở ${tenHocKy(ky)}.`;
-    khung.appendChild(trong);
-  }
-  document.getElementById("dem-dang-hoc").textContent = dangHoc.length ? `${dangHoc.length} môn, ${tc} TC` : "";
+  document.getElementById("dong-ky-ht").textContent = `${tenHocKy(ky)} · ${dangHoc.length} môn đang học`
+    + (dangHoc.length ? ` (${dangHoc.map(m => m.ma_hp).join(", ")})` : "");
 }
 
-async function themDangHoc() {
-  const o = document.getElementById("o-them-dang-hoc");
-  const ma = o.value.trim().split(/\s/)[0].toUpperCase();
-  const ky = kyHienTai();
-  const mon = tatCaMon().find(m => m.ma_hp === ma);
-  if (!mon) {
-    hienThongBao(oThongBaoChung, `Không có môn ${ma || "(trống)"} trong chương trình đào tạo của bạn`);
-    return;
-  }
-  if (mon.cac_lan_hoc.some(l => l.ma_hoc_ky === ky)) {
-    hienThongBao(oThongBaoChung, `${ma} đã có trong ${tenHocKy(ky)} (xem trang Kết quả học tập)`);
-    return;
-  }
-  try {
-    await goiApi("/api/ket-qua", { method: "PUT", json: { diem: [{ ma_hp: ma, ma_hoc_ky: ky, diem: null }] } });
-    o.value = "";
-    anThongBao(oThongBaoChung);
-    await taiFormDiem();
-    taiLaiTatCa();
-  } catch (loi) {
-    hienThongBao(oThongBaoChung, loi.message);
-  }
-}
-
-async function boDangHoc(ma) {
-  try {
-    await goiApi(`/api/ket-qua/${encodeURIComponent(ma)}/${kyHienTai()}`, { method: "DELETE" });
-    await taiFormDiem();
-    taiLaiTatCa();
-  } catch (loi) {
-    hienThongBao(oThongBaoChung, loi.message);
-  }
-}
-
-/* Kỳ hiện tại / môn đang học đổi → tính lại lộ trình và tab What-if */
+/* Kỳ hiện tại / môn đang học đổi → tính lại lộ trình và tab Mục tiêu CPA */
 function taiLaiTatCa() {
   taiLaiLoTrinh();                    // lo-trinh.js
   if (oCpa.value) phanTich();
@@ -186,7 +75,7 @@ function capNhatMucKyToi() {
   if (v < thap) oTc.value = thap;
 }
 
-/* Tab: nhớ tab đang mở trên địa chỉ (#lo-trinh / #what-if) để tải lại trang vẫn đúng tab. */
+/* Tab: nhớ tab đang mở trên địa chỉ (#lo-trinh / #du-bao / #what-if) để tải lại trang vẫn đúng tab. */
 function ganTab() {
   const moTab = (ten) => {
     for (const nut of document.querySelectorAll(".tab[data-tab]")) {
@@ -201,6 +90,7 @@ function ganTab() {
   }
   const theoDiaChi = () => {
     const ten = location.hash.slice(1);
+    if (ten === "tkb") { location.replace("/thoi-khoa-bieu.html"); return; }   // liên kết cũ (TKB đã thành trang riêng)
     moTab(document.getElementById(`tab-${ten}`) ? ten : "lo-trinh");
   };
   window.addEventListener("hashchange", theoDiaChi);      // bấm liên kết #what-if / #lo-trinh

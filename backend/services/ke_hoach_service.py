@@ -2,8 +2,8 @@
 from datetime import date
 
 from backend.core.database import get_connection
-from backend.repositories import ctdt_repo, ke_hoach_repo, ket_qua_repo, mo_hinh_repo
-from backend.services import do_kho_ky, du_bao_service, kha_thi, planner
+from backend.repositories import ctdt_repo, dieu_kien_repo, ke_hoach_repo, ket_qua_repo, mo_hinh_repo
+from backend.services import dieu_kien, do_kho_ky, du_bao_service, kha_thi, planner
 
 SO_KE_HOACH_TOI_DA = 10        # mỗi sinh viên lưu tối đa 10 kế hoạch
 
@@ -35,6 +35,11 @@ def _ky_goi_y(cac_lan_hoc, khoa, ky_hien_tai):
     else:
         ky = planner.ky_chinh_sau(ky_hien_tai)
     return max(ky, f"{khoa + 1955}1")
+
+
+def _da_xong_them(conn, mssv, mon_ctdt):
+    """Môn điều kiện đã tick / có chứng chỉ ngoại ngữ (migration 010)."""
+    return dieu_kien.da_xong_them(mon_ctdt, dieu_kien_repo.lay_danh_dau(conn, mssv), dieu_kien_repo.lay_chung_chi(conn, mssv))
 
 
 def _bo_tro_tu_chon(mon_ctdt):
@@ -87,6 +92,8 @@ def _chuan_bi(conn, mssv, v):
     ket_qua = ket_qua_repo.lay_ket_qua(conn, mssv)
     thang_diem = ket_qua_repo.lay_thang_diem(conn, mssv)
     tien_quyet = ctdt_repo.lay_tien_quyet(conn, mssv)
+    xong_them = _da_xong_them(conn, mssv, mon_ctdt)
+    so_hp_gdtc = dieu_kien_repo.lay_so_hp_yeu_cau(conn, mssv, dieu_kien.NHOM_GDTC)
     ky_bat_dau = v.ky_bat_dau or _ky_goi_y(lan_hoc, tt["khoa"], _ky_hien_tai(v.ky_hien_tai))
 
     def lap(kich_ban, tc_moi_ky, tc_ky_he, tc_theo_ky=None):
@@ -95,7 +102,7 @@ def _chuan_bi(conn, mssv, v):
                 ket_qua, thang_diem, mon_ctdt, tien_quyet, mo_dun,
                 {"ma_mo_dun": v.ma_mo_dun, "bo_tro": v.bo_tro, "tot_nghiep": v.tot_nghiep},
                 ky_bat_dau, tt["khoa"], kich_ban, tc_moi_ky, tc_ky_he, tc_theo_ky, dang_hoc,
-                canh_cao=v.canh_cao)
+                canh_cao=v.canh_cao, da_xong_them=xong_them, so_hp_gdtc=so_hp_gdtc)
         except ValueError as e:                 # vượt quy chế
             raise LoiKeHoach(str(e))
 
@@ -163,6 +170,7 @@ def chi_tiet(mssv, ma_ke_hoach):
         lan_hoc = ket_qua_repo.lay_cac_lan_hoc(conn, mssv)
         thang_diem = ket_qua_repo.lay_thang_diem(conn, mssv)
         do_kho = mo_hinh_repo.lay_do_kho(conn)
+        xong_them = _da_xong_them(conn, mssv, ctdt_repo.lay_mon_theo_ctdt(conn, mssv))
     cac_ky = []
     for m in kh.pop("mon"):
         if not cac_ky or cac_ky[-1]["ma_hoc_ky"] != m["ma_hoc_ky"]:
@@ -170,7 +178,7 @@ def chi_tiet(mssv, ma_ke_hoach):
                            "tong_tc": 0, "mon": []})
         cac_ky[-1]["mon"].append({"ma_hp": m["ma_hp"], "ten_hp": m["ten_hp"], "so_tc": m["so_tc"]})
         cac_ky[-1]["tong_tc"] += m["so_tc"]
-    return do_kho_ky.gan_do_kho({**kh, **planner.doi_chieu(cac_ky, lan_hoc, thang_diem)}, do_kho)
+    return do_kho_ky.gan_do_kho({**kh, **planner.doi_chieu(cac_ky, lan_hoc, thang_diem, xong_them)}, do_kho)
 
 
 def chot(mssv, ma_ke_hoach):

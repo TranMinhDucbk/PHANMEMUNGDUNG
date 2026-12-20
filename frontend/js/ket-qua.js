@@ -12,12 +12,18 @@ let coThayDoi = false;
 (async () => {
   try {
     await veKhung("ket-qua", "user");      // admin vào trang này sẽ bị chuyển sang Quản trị
-    await taiForm();
+    await Promise.all([taiForm(), khoiTaoKyHienTai(), khoiTaoDieuKien()]);   // dang-hoc.js, dieu-kien.js
     document.getElementById("khu-form").hidden = false;
   } catch (loi) {
     hienThongBao(oThongBao, loi.message);
   }
 })();
+
+/* Đổi kỳ hiện tại / môn đang học (dang-hoc.js) → vẽ lại bảng điểm, trừ khi đang có thay đổi chưa lưu */
+window.khiDoiDangHoc = () => { if (!coThayDoi) taiForm(); };
+
+// Học phần điều kiện (GDQP, ngoại ngữ, GDTC) tick ở khung riêng, không hiện trong bảng điểm (chốt 19/12)
+const NHOM_TICK = new Set(["GDQP", "NGOAI_NGU", "GDTC"]);
 
 async function taiForm() {
   // Giữ lại kỳ nào đang mở để vẽ lại vẫn mở
@@ -33,7 +39,9 @@ function veForm(dangMo) {
   khung.replaceChildren();
   let tongMon = 0, monCoDiem = 0;
 
-  for (const ky of duLieu.cac_ky) {
+  for (const kyGoc of duLieu.cac_ky) {
+    const ky = { ...kyGoc, mon: kyGoc.mon.filter(m => !NHOM_TICK.has(m.ma_nhom)) };
+    if (!ky.mon.length) continue;
     const soCoDiem = ky.mon.filter(m => m.cac_lan_hoc.length > 0).length;
     tongMon += ky.mon.length;
     monCoDiem += soCoDiem;

@@ -15,10 +15,68 @@
     <h1>Nhập điểm</h1>
     <div class="phu">
       Môn học xếp theo <b>kỳ khuyến nghị</b> của chương trình đào tạo. Với môn đã học: chọn <b>học kỳ đã học</b>
-      và gõ <b>điểm tổng kết hệ 10</b> (ví dụ 8.5). Để trống điểm nếu đang học. Học lại / cải thiện: bấm
+      và gõ <b>điểm tổng kết hệ 10</b> (ví dụ 8.5). Để trống điểm nếu đang học. Quốc phòng, tiếng Anh, thể chất
+      chỉ cần tick ở khung "Học phần điều kiện". Học lại / cải thiện: bấm
       <b>+ Lần học lại</b>. Điểm chữ, hệ 4 và CPA được tính tự động.
     </div>
     <div id="thong-bao" class="thong-bao"></div>
+
+    <!-- Kỳ hiện tại + môn đang học (chuyển từ trang Kế hoạch 19/12; code ở dang-hoc.js) -->
+    <section class="the ky-hien-tai" id="dang-hoc">
+      <div id="tb-dang-hoc" class="thong-bao"></div>
+      <div class="hang-ky-ht">
+        <label for="ky-hien-tai"><b>Kỳ hiện tại</b></label>
+        <select id="ky-hien-tai" class="chon-ky"></select>
+        <span class="phu nho" id="goi-y-ky-ht"></span>
+      </div>
+      <div class="the-ten nho-hon">Môn đang học kỳ này <span class="dem" id="dem-dang-hoc"></span></div>
+      <p class="phu nho">Kế hoạch coi các môn này là sẽ học xong. Đã đăng ký xong thì có thể ghi lại đúng lớp ở trang
+        <a href="/thoi-khoa-bieu.html">Thời khóa biểu</a>. Cuối kỳ điền điểm ở bảng dưới.</p>
+      <div class="cac-chip" id="cac-mon-dang-hoc"></div>
+      <div class="hang-them-mon">
+        <input id="o-them-dang-hoc" class="o-tim" list="ds-mon-ctdt" placeholder="Gõ mã hoặc tên môn, ví dụ ET3210" autocomplete="off">
+        <datalist id="ds-mon-ctdt"></datalist>
+        <button class="nut-phu" id="nut-them-dang-hoc">Thêm</button>
+      </div>
+    </section>
+
+    <!-- Học phần điều kiện dạng tick (chốt 19/12; code ở dieu-kien.js) -->
+    <section class="the" id="khung-dieu-kien">
+      <div class="the-dau">
+        <div>
+          <div class="the-ten">Học phần điều kiện (không tính CPA)</div>
+          <div class="phu">Quốc phòng, tiếng Anh, thể chất: chỉ cần <b>tick môn đã qua</b>, không nhập điểm. Môn đã có điểm đạt
+            tự được tính. Môn chưa tick vẫn được đưa vào kế hoạch.</div>
+        </div>
+      </div>
+      <div class="luoi-dieu-kien">
+        <div class="nhom-dk">
+          <div class="nhom-dk-dau"><b>Giáo dục quốc phòng – an ninh</b> <span class="dem" id="dk-dem-gdqp"></span></div>
+          <div id="dk-ds-gdqp" class="ds-tick"></div>
+          <button class="nut-chu" id="dk-tick-gdqp" type="button">Tick cả 4</button>
+          <p class="phu nho">Môn chưa qua: kế hoạch xếp vào kỳ hè gần nhất.</p>
+        </div>
+        <div class="nhom-dk">
+          <div class="nhom-dk-dau"><b>Tiếng Anh</b> <span class="dem" id="dk-dem-nn"></span></div>
+          <label class="o-tick dam"><input type="checkbox" id="dk-chung-chi"> Đã có chứng chỉ ngoại ngữ / được miễn</label>
+          <div class="chu-y-dk" id="dk-chu-y-nn" hidden><p></p><button class="nut-chu" type="button">Bỏ qua chú ý</button></div>
+          <div id="dk-ds-nn" class="ds-tick"></div>
+        </div>
+        <div class="nhom-dk">
+          <div class="nhom-dk-dau"><b>Giáo dục thể chất</b> <span class="dem" id="dk-dem-gdtc"></span></div>
+          <div id="dk-gdtc-bb" class="ds-tick"></div>
+          <div class="phu nho">Học phần tự chọn đã qua:</div>
+          <div id="dk-gdtc-tc" class="ds-tick ds-tick-cuon"></div>
+          <div class="chu-y-dk" id="dk-chu-y-gdtc" hidden><p></p><button class="nut-chu" type="button">Bỏ qua chú ý</button></div>
+        </div>
+      </div>
+      <div class="thanh-luu">
+        <span id="dk-trang-thai" class="phu">Chưa có thay đổi</span>
+        <button class="nut-chinh" id="dk-luu" disabled>Lưu học phần điều kiện</button>
+      </div>
+    </section>
+
+    <h2 class="tieu-de-tab">Bảng điểm</h2>
 
     <div id="khu-form" hidden>
       <div class="thanh-cong-cu">
@@ -40,6 +98,8 @@
 
   <script src="/js/api.js"></script>
   <script src="/js/khung.js"></script>
+  <script src="/js/dang-hoc.js"></script>
+  <script src="/js/dieu-kien.js"></script>
   <script src="/js/ket-qua.js"></script>
 </body>
 </html>
