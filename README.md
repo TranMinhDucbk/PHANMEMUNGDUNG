@@ -5,6 +5,8 @@
 
 **Web:** https://phanmemungdung.onrender.com (gói miễn phí: lần mở đầu sau 15 phút không dùng có thể chờ ~1 phút).
 
+**Hướng dẫn sử dụng:** [huong-dan-su-dung.md](huong-dan-su-dung.md)
+
 ## Chức năng
 
 | Trang | Nội dung |
@@ -82,4 +84,4 @@ Không cần database (repository được thay bằng dữ liệu giả); kho�
 
 ## Nhóm
 
-Nguyễn Nhật Minh (nhóm trưởng), Trần Minh Đức, Lại Văn Tuân, Nguyễn Trung Phúc, Phạm Bá Hưng.
+Nguyễn Nhật Minh, Trần Minh Đức, Lại Văn Tuân, Nguyễn Trung Phúc, Phạm Bá Hưng.
