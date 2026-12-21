@@ -73,14 +73,22 @@ def chu_tuan(tuan):
 
 def _cac_dong(noi_dung, ten_file):
     """Trả iterator các dòng (tuple giá trị) của file."""
-    duoi = ten_file.lower().rsplit(".", 1)[-1]
+    ten = (ten_file or "").strip().lower()
+    if "." not in ten:
+        raise LoiDocTkb("Chỉ nhận file .xlsx hoặc .csv")
+    duoi = ten.rsplit(".", 1)[-1]
     if duoi == "xlsx":
         try:
             from openpyxl import load_workbook
             wb = load_workbook(io.BytesIO(noi_dung), read_only=True, data_only=True)
         except Exception:
             raise LoiDocTkb("Không mở được file Excel (.xlsx). File có bị hỏng không?")
-        return wb.worksheets[0].iter_rows(values_only=True)
+        def _doc_excel():
+            try:
+                yield from wb.worksheets[0].iter_rows(values_only=True)
+            finally:
+                wb.close()
+        return _doc_excel()
     if duoi == "csv":
         for ma_hoa in ("utf-8-sig", "cp1258"):
             try:
