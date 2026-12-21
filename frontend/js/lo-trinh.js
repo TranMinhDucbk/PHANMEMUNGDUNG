@@ -231,24 +231,38 @@ function veKhaThi(d, nam) {
     return;
   }
   const muc = c.cpa_muc_tieu.toFixed(2);
-  let chu;
+  dong.textContent = "";
+  const them = (txt, dam = false) => {
+    if (dam) {
+      const b = document.createElement("b");
+      b.textContent = txt;
+      dong.appendChild(b);
+    } else {
+      dong.appendChild(document.createTextNode(txt));
+    }
+  };
   if (t.kha_thi) {
-    chu = `✓ <b>Khả thi</b>: CPA ${muc} trong ${nam(d.so_nam)} năm`
+    them("✓ ");
+    them("Khả thi", true);
+    them(`: CPA ${muc} trong ${nam(d.so_nam)} năm`
       + (c.can_hoc_lai ? ` — cần học cải thiện ít nhất ${c.tc_hoc_lai} TC (${c.mon_hoc_lai.map(m => m.ma_hp).join(", ")}) và các môn còn lại gần như toàn A.`
-                       : ".");
+                       : "."));
   } else if (t.ly_do.includes("cpa_khong_the")) {
-    chu = `✗ <b>Bất khả thi</b>: CPA ${muc} không đạt được dù mọi môn còn lại đạt A và học cải thiện hết `
-      + `(cao nhất ${c.cpa_toi_da.toFixed(2)}). Tăng số năm cũng không giúp được — hãy hạ mục tiêu.`;
+    them("✗ ");
+    them("Bất khả thi", true);
+    them(`: CPA ${muc} không đạt được dù mọi môn còn lại đạt A và học cải thiện hết `
+      + `(cao nhất ${c.cpa_toi_da.toFixed(2)}). Tăng số năm cũng không giúp được — hãy hạ mục tiêu.`);
   } else {
     const lyDo = [];
     if (t.ly_do.includes("khong_du_tin_chi")) lyDo.push("không học kịp đủ tín chỉ");
     if (t.ly_do.includes("cpa_can_them_thoi_gian")) lyDo.push(`phải học cải thiện thêm ${c.tc_hoc_lai} TC`);
-    chu = `✗ <b>Bất khả thi trong ${nam(d.so_nam)} năm</b> (${lyDo.join(", ")}). `
-      + `<b>Cần tăng số năm: ít nhất ${nam(t.so_nam_toi_thieu)} năm.</b>`;
+    them("✗ ");
+    them(`Bất khả thi trong ${nam(d.so_nam)} năm`, true);
+    them(` (${lyDo.join(", ")}). `);
+    them(`Cần tăng số năm: ít nhất ${nam(t.so_nam_toi_thieu)} năm.`, true);
     nut.textContent = `Đổi thành ${nam(t.so_nam_toi_thieu)} năm`;
     nut.hidden = false;
   }
-  dong.innerHTML = chu;            // chỉ ghép số và mã môn từ máy chủ (không có chữ người dùng nhập)
   dong.hidden = false;
   if (c.ml) {
     dongMl.textContent = `Mô hình dự báo (dữ liệu GIẢ LẬP): nếu học tiếp như dự báo, khả năng đạt CPA ${muc} là `
