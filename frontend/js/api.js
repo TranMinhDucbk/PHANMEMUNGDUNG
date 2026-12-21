@@ -53,7 +53,7 @@ async function goiApi(duongDan, { method = "GET", json, form, tep } = {}) {
   try {
     phanHoi = await fetch(duongDan, { method, headers, body });
   } catch {
-    throw new LoiApi(0, "Không kết nối được máy chủ. Uvicorn còn đang chạy không?");
+    throw new LoiApi(0, "Không kết nối được máy chủ. Vui lòng kiểm tra mạng hoặc thử lại sau ít phút.");
   }
 
   const duLieu = await phanHoi.json().catch(() => null);
@@ -101,16 +101,21 @@ function ghiHanMa(phut = 10) {
   o.textContent = `Mã có hiệu lực ${phut} phút (đến ${gio}). Sau 60 giây mới bấm "Gửi lại mã" được.`;
 }
 
+const _boDemNguoc = new WeakMap();
 function demNguoc(nut, giay, chuGoc) {
+  if (_boDemNguoc.has(nut)) clearInterval(_boDemNguoc.get(nut));
   nut.disabled = true;
   const dongHo = setInterval(() => {
     giay -= 1;
-    nut.textContent = `${chuGoc} (${giay}s)`;
     if (giay <= 0) {
       clearInterval(dongHo);
+      _boDemNguoc.delete(nut);
       nut.disabled = false;
       nut.textContent = chuGoc;
+      return;
     }
+    nut.textContent = `${chuGoc} (${giay}s)`;
   }, 1000);
+  _boDemNguoc.set(nut, dongHo);
   nut.textContent = `${chuGoc} (${giay}s)`;
 }
