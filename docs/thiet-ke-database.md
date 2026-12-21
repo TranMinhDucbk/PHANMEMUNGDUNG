@@ -1,11 +1,11 @@
 # Thiết kế database KTPMUD
 
-- Hệ quản trị: **PostgreSQL 14+**
+- Hệ quản trị: **PostgreSQL 14+** (máy phát triển: bản 18; triển khai web: **Neon**)
 - Chuẩn hóa: **3NF**
-- File: `schema.sql` (tạo bảng + view), `seed.sql` (dữ liệu ET1), `gen_seed.py` (sinh lại seed từ CSV)
+- File: `schema.sql` (tạo bảng + view), `seed.sql` (dữ liệu ET1 / ET1-K70), `gen_seed.py` (sinh lại seed từ CSV)
 - Đã chạy thử trên PostgreSQL 16: tạo bảng, nạp seed và tính CPA mẫu đều đúng.
 
-## Các nhóm bảng (24 bảng + 2 view)
+## Các nhóm bảng (28 bảng + 2 view)
 
 | Nhóm | Bảng | Dùng cho |
 |---|---|---|
@@ -28,6 +28,20 @@
 6. **Quy tắc quy chế nằm trong dữ liệu, không hard-code:** ngưỡng 5% TC bị F, CPA tối thiểu tốt nghiệp, ngưỡng xếp loại.
 7. **Dữ liệu giả lập dùng chung bảng thật**, phân biệt bằng cột `sinh_vien.la_du_lieu_gia`.
 8. **Kết quả ML gắn với phiên bản mô hình** (`mo_hinh_ml`), để so sánh mô hình cũ và mới.
+
+## Các bản migration (`database/migrations/`)
+
+Bộ migration hiện có từ `001` đến `010` (không có file `002`):
+
+- `001_tai_khoan.sql`: tài khoản đăng nhập.
+- `003_xac_thuc_email.sql`: mã xác thực email đăng ký / quên mật khẩu.
+- `004_nhan_xet.sql`: đánh giá / bình luận công khai.
+- `005_lich_ban_theo_gio.sql`: lịch bận theo khung giờ.
+- `006_tkb_da_luu.sql`: thời khóa biểu đã lưu theo từng kỳ.
+- `007_khoi_kien_thuc.sql`: phân nhóm khối kiến thức.
+- `008_ctdt_et1_k70.sql`: chương trình đào tạo ET1-K70 (132 TC).
+- `009_mo_hinh_tham_so.sql`: tham số lưu trữ mô hình học máy.
+- `010_hoc_phan_dieu_kien.sql`: học phần điều kiện dạng tick (GDTC, GDQP, ngoại ngữ).
 
 ## Ghi chú
 
