@@ -74,7 +74,12 @@ def train_lai(chay_nen=True):
         raise DangChay("Đang train lại, chờ xong rồi thử lại")
     _trang_thai.update(dang_chay=True, bat_dau=datetime.now(), ket_thuc=None, giay=None, loi=None, nhat_ky=[])
     if chay_nen:
-        threading.Thread(target=_chay, daemon=True).start()
+        try:
+            threading.Thread(target=_chay, daemon=True).start()
+        except Exception:
+            _trang_thai.update(dang_chay=False, ket_thuc=datetime.now(), loi="Không khởi tạo được luồng huấn luyện")
+            _khoa.release()
+            raise
     else:
         _chay()
     return {**_trang_thai, "nhat_ky": list(_trang_thai["nhat_ky"])}
