@@ -259,7 +259,7 @@ Menu **Thời khóa biểu** (trước nằm trong Kế hoạch học tập). Ch
 
 Xếp lớp cho kỳ đăng ký từ **file thời khóa biểu của trường**.
 
-1. **Tải file**: chọn file TKB trường công bố (`.xlsx` hoặc `.csv`, tối đa 10 MB) → **Đọc file** (vài giây). File chỉ được đọc, **không lưu lại**. Hệ thống báo kỳ của file và số lớp của các môn trong chương trình của bạn (bỏ lớp đã hủy, lớp của chương trình khác).
+1. **Tải file**: chọn file TKB trường công bố (`.xlsx` hoặc `.csv`, tối đa 10 MB) → **Đọc file** (vài giây). Máy chủ **không lưu file**; danh sách lớp được **nhớ trên trình duyệt bạn đang dùng**, lần sau mở trang có sẵn (ghi rõ file tải lúc nào), kèm các môn và lớp bạn đã chọn. Phải tải lại khi: đổi máy hoặc đổi trình duyệt (mỗi nơi một lần), trường có file mới, xóa dữ liệu trình duyệt, dùng tab ẩn danh. Hệ thống báo kỳ của file và số lớp của các môn trong chương trình của bạn (bỏ lớp đã hủy, lớp của chương trình khác).
 2. **Môn muốn học**: điền sẵn môn đang học ở kỳ đó và môn của kỳ đó trong **kế hoạch đã chốt**. Gõ mã môn để thêm (tối đa 15 môn), bấm **×** để bỏ. Môn không có lớp trong file được báo riêng (kỳ này không mở).
 3. Mỗi môn chọn **lớp**: để hệ thống xếp, hoặc chọn đúng lớp (danh sách ghi lịch học, sĩ số, "đầy"). Môn có **thí nghiệm** có thêm ô **lớp thí nghiệm**: trường chỉ cho đăng ký khi có **đủ lớp lý thuyết/bài tập và lớp thí nghiệm cùng mã môn**, nên hệ thống luôn xếp đủ cả hai; không xếp được một phần thì bỏ cả môn.
 4. **Giờ bận** (đi làm thêm…): **+ Thêm giờ bận** → chọn thứ, từ giờ – đến giờ, ghi chú. Hệ thống **không bao giờ** xếp lớp vào giờ bận. Giờ bận được lưu lại cho lần sau.
@@ -368,7 +368,9 @@ Quản trị viên không viết đánh giá.
 
 **Tôi K70, chương trình có khác không?** Có. Khóa 70 trở đi dùng chương trình đào tạo ET1 mới (132 tín chỉ, một số mã môn thay đổi); hệ thống tự chọn theo khóa lúc đăng ký.
 
-**File thời khóa biểu có bị lưu lại không?** Không. Hệ thống chỉ đọc file để lấy lớp, sau đó chỉ lưu các lớp trong phương án bạn bấm **Lưu**.
+**File thời khóa biểu có bị lưu lại không?** Máy chủ không lưu file, chỉ lưu các lớp trong phương án bạn bấm **Lưu**. Danh sách lớp đọc từ file được nhớ trên trình duyệt của bạn để lần sau khỏi tải lại; tài khoản khác dùng chung máy không thấy.
+
+**Sao điện thoại vẫn bắt tải file dù máy tính đã tải?** Danh sách lớp nhớ riêng trên từng trình duyệt. Tải một lần trên điện thoại là được. Thời khóa biểu **đã lưu** thì máy nào đăng nhập cũng thấy.
 
 **Bấm Đọc file báo lỗi lạ (ví dụ "file: Field required")?** Trình duyệt đang dùng bản cũ của trang. Bấm **Ctrl + F5** để tải lại hoàn toàn rồi thử lại.
 

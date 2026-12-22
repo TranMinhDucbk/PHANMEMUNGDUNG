@@ -1,6 +1,7 @@
 /* Tab "Thời khóa biểu" của trang Kế hoạch học tập.
-   1. Tải file TKB của trường → POST /api/tkb/doc-file → giữ danh sách lớp TRONG BỘ NHỚ (biến duLieuTkb).
-      File không được lưu ở đâu cả; tải lại trang thì phải tải file lên lại.
+   1. Tải file TKB của trường → POST /api/tkb/doc-file → giữ danh sách lớp trong biến duLieuTkb.
+      Máy chủ không lưu file. Danh sách lớp + lựa chọn lớp được NHỚ TRÊN TRÌNH DUYỆT NÀY (localStorage, theo
+      tài khoản): lần sau mở trang tự nạp lại; đổi máy / trình duyệt hoặc trường có file mới thì tải file lại.
    2. Danh sách môn: điền sẵn môn gợi ý (đang học + kế hoạch kỳ đó), gõ mã để thêm; mỗi môn
       "để hệ thống xếp" hoặc tự chọn một lớp.
    3. Giờ bận (lưu database: GET/PUT /api/tkb/gio-ban) + ngày muốn nghỉ (nhớ trên trình duyệt).
@@ -14,6 +15,8 @@ const THU_NGAN = { 2: "T2", 3: "T3", 4: "T4", 5: "T5", 6: "T6", 7: "T7", 8: "CN"
 const MAU_MON = ["#fde2e3", "#e3effd", "#e4f5e9", "#fff3cc", "#efe6fb", "#fde9d9", "#dff4f4", "#f3f0e4", "#fbe3f1", "#e8eaf0"];
 const VIEN_MON = ["#c9363d", "#3a6fb5", "#2f7d4f", "#a37a00", "#6c4ab0", "#b8611f", "#23807f", "#7a6a3a", "#a83b7c", "#5b6273"];
 const KHOA_NGAY_NGHI = "ktpmud_ngay_nghi";
+const KHOA_FILE_TKB = "ktpmud_tkb_file";       // {tai_khoan, luc, ten_tep, du_lieu}: danh sách lớp đọc từ file (~0,7 MB)
+const KHOA_MON_TKB = "ktpmud_tkb_mon";         // {tai_khoan, mon: monChon}: tách riêng để đổi lớp không phải ghi lại cả file
 
 let duLieuTkb = null;          // kết quả đọc file: {ky, mon: {ma_hp: {ten_hp, so_tc, lop: [...]}}, goi_y, ...}
 let monChon = [];              // [{ma, lop, tn}]  — lớp chính / lớp thí nghiệm; "" = để hệ thống xếp
@@ -21,9 +24,11 @@ let tkbDaLuu = [];             // GET /api/tkb/da-luu
 let kyDaLuuDangXem = null;
 let ketQuaTkb = null;          // kết quả xếp
 let paDangXem = 0;
+let taiKhoanTkb = null;        // mã tài khoản đang đăng nhập: máy dùng chung thì không lấy nhầm file của người khác
 const oTbTkb = () => document.getElementById("tb-tkb");
 
-function khoiTaoTkb() {
+function khoiTaoTkb(maTaiKhoan) {
+  taiKhoanTkb = maTaiKhoan;
   document.getElementById("nut-doc-file").addEventListener("click", docFileTkb);
   document.getElementById("tkb-nut-them").addEventListener("click", themMonTkb);
   document.getElementById("tkb-o-them").addEventListener("keydown", (e) => { if (e.key === "Enter") themMonTkb(); });
@@ -35,15 +40,72 @@ function khoiTaoTkb() {
   veNgayNghi();
   taiGioBan();
   taiTkbDaLuu();
+  napFileDaNho();
 }
 
 /* ---------- 1. Đọc file ---------- */
+/* Nhớ / nạp lại danh sách lớp trên trình duyệt. Trình duyệt chặn lưu hoặc hết chỗ → bỏ qua (chỉ phải tải file lại). */
+function nhoFile(tenTep) {
+  // Chỉ nhớ phần của file; gợi ý môn và đối chiếu TKB đã lưu thay đổi theo thời gian nên không nhớ
+  const { ky, so_lop, bo_qua, mon } = duLieuTkb;
+  try {
+    localStorage.setItem(KHOA_FILE_TKB, JSON.stringify(
+      { tai_khoan: taiKhoanTkb, luc: Date.now(), ten_tep: tenTep, du_lieu: { ky, so_lop, bo_qua, mon } }));
+    return true;
+  } catch {
+    try { localStorage.removeItem(KHOA_FILE_TKB); } catch { /* bỏ qua */ }     // không để lại file cũ gây nhầm
+    return false;
+  }
+}
+
+function nhoMonChon() {
+  try { localStorage.setItem(KHOA_MON_TKB, JSON.stringify({ tai_khoan: taiKhoanTkb, mon: monChon })); } catch { /* bỏ qua */ }
+}
+
+function napFileDaNho() {
+  try {
+    const f = JSON.parse(localStorage.getItem(KHOA_FILE_TKB) || "null");
+    if (!f || f.tai_khoan !== taiKhoanTkb) return;
+    const m = JSON.parse(localStorage.getItem(KHOA_MON_TKB) || "null");
+    duLieuTkb = f.du_lieu;
+    const coLop = (ma, lop) => duLieuTkb.mon[ma].lop.some(l => l.ma_lop === lop);
+    monChon = (m && m.tai_khoan === taiKhoanTkb ? m.mon : [])
+      .filter(c => duLieuTkb.mon[c.ma])
+      .map(c => ({ ma: c.ma, lop: coLop(c.ma, c.lop) ? c.lop : "", tn: coLop(c.ma, c.tn) ? c.tn : "" }));
+    hienDuLieuFile(`Đang dùng file đã tải lúc ${new Date(f.luc).toLocaleString("vi-VN")}` + (f.ten_tep ? ` (${f.ten_tep})` : "")
+      + ", nhớ trên trình duyệt này. Trường cập nhật file thì chọn file mới rồi bấm Đọc file. ");
+  } catch {                    // dữ liệu nhớ bị hỏng: xóa, coi như chưa tải file
+    duLieuTkb = null;
+    monChon = [];
+    document.getElementById("tkb-sau-file").hidden = true;
+    document.getElementById("tkb-tom-tat-file").textContent = "";
+    try { localStorage.removeItem(KHOA_FILE_TKB); localStorage.removeItem(KHOA_MON_TKB); } catch { /* bỏ qua */ }
+  }
+}
+
+/* Hiện tóm tắt file + bước 2–4 từ duLieuTkb (vừa đọc hoặc nạp lại từ trình duyệt). */
+function hienDuLieuFile(chuDau = "", chuCuoi = "") {
+  const b = duLieuTkb.bo_qua;
+  document.getElementById("tkb-tom-tat-file").textContent = chuDau +
+    `${duLieuTkb.ky ? tenHocKy(duLieuTkb.ky) : "Không rõ kỳ"}: ${duLieuTkb.so_lop.toLocaleString("vi-VN")} lớp ` +
+    `của ${Object.keys(duLieuTkb.mon).length} môn trong chương trình của bạn (đã bỏ ${b.huy} dòng lớp hủy, ` +
+    `${b.khac_chuong_trinh} dòng chương trình khác).` + chuCuoi;
+  const ds = document.getElementById("tkb-ds-co-lop");
+  ds.replaceChildren();
+  for (const [ma, m] of Object.entries(duLieuTkb.mon)) ds.appendChild(new Option(`${ma} — ${m.ten_hp}`, ma));
+  ketQuaTkb = null;
+  document.getElementById("tkb-ket-qua").hidden = true;
+  document.getElementById("tkb-sau-file").hidden = false;
+  veDanhSachMon();
+}
+
 async function docFileTkb() {
   const tep = document.getElementById("tkb-file").files[0];
   if (!tep) { hienThongBao(oTbTkb(), "Chọn file TKB trước (.xlsx hoặc .csv)"); return; }
   if (tep.size > 10 * 1024 * 1024) { hienThongBao(oTbTkb(), "File lớn hơn 10 MB"); return; }
   const nut = document.getElementById("nut-doc-file");
   const tomTat = document.getElementById("tkb-tom-tat-file");
+  const tomTatCu = tomTat.textContent;
   nut.disabled = true;
   nut.textContent = "Đang đọc…";
   tomTat.textContent = "Đang đọc file, có thể mất vài giây với file lớn.";
@@ -52,23 +114,14 @@ async function docFileTkb() {
     const fd = new FormData();
     fd.append("file", tep);                              // tên trường "file" khớp tham số của API
     duLieuTkb = await goiApi("/api/tkb/doc-file", { method: "POST", tep: fd });
-    const soMon = Object.keys(duLieuTkb.mon).length;
-    const b = duLieuTkb.bo_qua;
-    tomTat.textContent = `${duLieuTkb.ky ? tenHocKy(duLieuTkb.ky) : "Không rõ kỳ"}: ${duLieuTkb.so_lop.toLocaleString("vi-VN")} lớp ` +
-      `của ${soMon} môn trong chương trình của bạn (đã bỏ ${b.huy} dòng lớp hủy, ${b.khac_chuong_trinh} dòng chương trình khác).`;
     monChon = duLieuTkb.goi_y.map(ma => ({ ma, lop: "", tn: "" }));
     veDoiChieu(duLieuTkb.da_luu);
-    const ds = document.getElementById("tkb-ds-co-lop");
-    ds.replaceChildren();
-    for (const [ma, m] of Object.entries(duLieuTkb.mon)) ds.appendChild(new Option(`${ma} — ${m.ten_hp}`, ma));
+    hienDuLieuFile("", nhoFile(tep.name) ? " Đã nhớ trên trình duyệt này, lần sau không cần tải lại."
+      : " Trình duyệt không cho nhớ file, lần sau cần tải lại.");
     document.getElementById("tkb-khong-mo").textContent = duLieuTkb.goi_y_khong_mo.length
       ? `Trong kế hoạch nhưng file không có lớp (kỳ này không mở): ${duLieuTkb.goi_y_khong_mo.join(", ")}` : "";
-    ketQuaTkb = null;
-    document.getElementById("tkb-ket-qua").hidden = true;
-    document.getElementById("tkb-sau-file").hidden = false;
-    veDanhSachMon();
   } catch (loi) {
-    tomTat.textContent = "";
+    tomTat.textContent = tomTatCu;                       // đọc file mới lỗi: vẫn dùng tiếp file cũ (nếu có)
     hienThongBao(oTbTkb(), loi.message);
   } finally {
     nut.disabled = false;
@@ -89,6 +142,7 @@ function lopDay(l) { return l.sl_max !== null && l.sl_dk !== null && l.sl_dk >= 
 function veDanhSachMon() {
   const khung = document.getElementById("tkb-ds-mon");
   khung.replaceChildren();
+  nhoMonChon();                // mọi lần thêm / bỏ môn đều vẽ lại danh sách → nhớ luôn ở đây
   let tc = 0;
   for (const [i, chon] of monChon.entries()) {
     const mon = duLieuTkb.mon[chon.ma];
@@ -147,7 +201,7 @@ function taoChonLop(dsLop, chon, khoa, nhanAria, chuMacDinh) {
     o.appendChild(nhom);
   }
   o.value = chon[khoa];
-  o.addEventListener("change", () => { chon[khoa] = o.value; });
+  o.addEventListener("change", () => { chon[khoa] = o.value; nhoMonChon(); });
   return o;
 }
 

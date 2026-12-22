@@ -142,3 +142,20 @@ def test_file_sai(noi_dung, ten, chu):
 @pytest.mark.parametrize("chu", ["25-32,34-42", "26,28,30", "1", "25-26,40", ""])
 def test_chu_tuan_nguoc_lai_doc_tuan(chu):
     assert chu_tuan(doc_tuan(chu)) == chu
+
+
+def test_dong_file_excel_sau_khi_doc(monkeypatch):
+    """Đọc hết, hoặc dừng giữa chừng vì lỗi, đều phải đóng workbook."""
+    import openpyxl
+    from backend.services import doc_tkb as m
+
+    class SachGia:
+        def __init__(self): self.dong = False; self.worksheets = [self]
+        def iter_rows(self, values_only): return iter([("a",), ("b",)])
+        def close(self): self.dong = True
+    het, giua = SachGia(), SachGia()
+    monkeypatch.setattr(openpyxl, "load_workbook", lambda *a, **k: het)
+    assert list(m._cac_dong(b"", "x.xlsx")) == [("a",), ("b",)] and het.dong
+    monkeypatch.setattr(openpyxl, "load_workbook", lambda *a, **k: giua)
+    g = m._cac_dong(b"", "x.xlsx"); next(g); g.close()
+    assert giua.dong

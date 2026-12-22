@@ -76,3 +76,15 @@ def test_train_lai_loi_giu_mo_hinh_cu(ml, monkeypatch):
     monkeypatch.setattr(dk, "chay", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("hỏng")))
     r = ml_service.train_lai(chay_nen=False)
     assert r["dang_chay"] is False and "hỏng" in r["loi"] and not ml_service._khoa.locked()
+
+
+def test_khong_tao_duoc_luong_thi_nha_khoa(ml, monkeypatch):
+    """Thread.start() lỗi (máy chủ hết luồng): không được kẹt ở trạng thái "đang train"."""
+    class LuongHong:
+        def __init__(self, **k): pass
+        def start(self): raise RuntimeError("can't start new thread")
+    monkeypatch.setattr(ml_service.threading, "Thread", LuongHong)
+    with pytest.raises(RuntimeError):
+        ml_service.train_lai()
+    assert ml_service._trang_thai["dang_chay"] is False and ml_service._trang_thai["loi"]
+    assert ml_service._khoa.acquire(blocking=False)               # khóa đã nhả, lần sau bấm lại được
